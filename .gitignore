@@ -50,3 +50,6 @@ app.*.map.json
 # Adhan recordings are fetched at build time (tool/fetch_audio.sh), never committed
 assets/audio/adhan_*.mp3
 android/app/src/main/res/raw/adhan_*.mp3
+
+assets/audio/rem_*.mp3
+android/app/src/main/res/raw/rem_*.mp3

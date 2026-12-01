@@ -15,35 +15,25 @@ class AdhanSound {
 }
 
 const adhanSounds = [
-  AdhanSound('beautiful', 'أذان كامل - هادئ', 'Full adhan - calm', 'adhan_beautiful', 'assets/audio/adhan_beautiful.mp3',
-      'Wikimedia Commons "Beautiful adhan" (CC0, Adam-synagda)'),
-  AdhanSound('short', 'أذان قصير', 'Short adhan', 'adhan_short', 'assets/audio/adhan_short.mp3',
-      'Wikimedia Commons "Adhan.ogg" (CC0, Aishatu98)'),
-  AdhanSound('aaqib', 'أذان - عاقب عزيز', 'Adhan - Aaqib Azeez', 'adhan_aaqib', 'assets/audio/adhan_aaqib.mp3',
-      'Wikimedia Commons "The Adhan - Muslim Call to Prayer - Aaqib Azeez" (CC BY-SA 4.0, Atcovi)'),
+  AdhanSound('alafasy', 'أذان - مشاري العفاسي', 'Adhan - Mishary Alafasy', 'adhan_alafasy', 'assets/audio/adhan_alafasy.mp3',
+      'archive.org AthanAlafasyHighQuality (personal use)'),
+  AdhanSound('qatami', 'أذان - ناصر القطامي', 'Adhan - Nasser Al-Qatami', 'adhan_qatami', 'assets/audio/adhan_qatami.mp3',
+      'archive.org AthanQatami (personal use)'),
+  AdhanSound('ali_mulla', 'أذان - علي ملا', 'Adhan - Ali Mulla', 'adhan_ali_mulla', 'assets/audio/adhan_ali_mulla.mp3',
+      'archive.org athan__201409 (personal use)'),
   AdhanSound('makkah_isha', 'أذان الحرم المكي - العشاء', 'Makkah Haram - Isha', 'adhan_makkah_isha', 'assets/audio/adhan_makkah_isha.mp3',
       'archive.org AlharamAlmakki_20150129_1734 (personal use)'),
-  AdhanSound('madinah_surayhi', 'أذان المدينة - السريحي', 'Madinah - Sheikh Surayhi', 'adhan_madinah_surayhi', 'assets/audio/adhan_madinah_surayhi.mp3',
+  AdhanSound('madinah_surayhi', 'أذان المسجد النبوي - السريحي', 'Madinah - Sheikh Surayhi', 'adhan_madinah_surayhi', 'assets/audio/adhan_madinah_surayhi.mp3',
       'archive.org MadinahAsrAdhan2913SheikhSurayhi (personal use)'),
   AdhanSound('makkah_fajr_khoja', 'أذان مكة - الفجر - يونس خوجة', 'Makkah Fajr - Yunus Khoja', 'adhan_makkah_fajr_khoja', 'assets/audio/adhan_makkah_fajr_khoja.mp3',
       'archive.org MakkahAdhanAl-fajr5-9-13SheikhYunusKhoja (personal use)'),
-  AdhanSound('makkah_esam', 'أذان مكة - عصام خان', 'Makkah - Esam Ali Khan', 'adhan_makkah_esam', 'assets/audio/adhan_makkah_esam.mp3',
-      'archive.org 3913MakkahDuhurAdhanBySheikhEsamAliKhan (personal use)'),
   AdhanSound('makkah_maghrib', 'أذان مكة - المغرب - خوجة', 'Makkah Maghrib - Khoja', 'adhan_makkah_maghrib', 'assets/audio/adhan_makkah_maghrib.mp3',
       'archive.org 2913MakkahMaghribAdhanSheikhKhoja (personal use)'),
-  AdhanSound('aqsa_qazzaz', 'أذان الأقصى - ناجي القزاز', 'Al-Aqsa - Naji Al-Qazzaz', 'adhan_aqsa_qazzaz', 'assets/audio/adhan_aqsa_qazzaz.mp3',
-      'archive.org 28-1445-13-10-2023 (personal use)'),
+  AdhanSound('makkah_esam', 'أذان مكة - عصام خان', 'Makkah - Esam Ali Khan', 'adhan_makkah_esam', 'assets/audio/adhan_makkah_esam.mp3',
+      'archive.org 3913MakkahDuhurAdhanBySheikhEsamAliKhan (personal use)'),
   AdhanSound('serihi', 'أذان - السريحي', 'Adhan - Al Serihi', 'adhan_serihi', 'assets/audio/adhan_serihi.mp3',
       'archive.org AthanAlSerihi (personal use)'),
-  AdhanSound('ali_mulla', 'أذان - علي ملا', 'Adhan - Ali Mulla', 'adhan_ali_mulla', 'assets/audio/adhan_ali_mulla.mp3',
-      'archive.org athan__201409 (personal use)'),
-  AdhanSound('esam_beautiful', 'أذان جميل - عصام خان', 'Beautiful - Esam Khan', 'adhan_esam_beautiful', 'assets/audio/adhan_esam_beautiful.mp3',
-      'archive.org ABeautifulAzanSheikhEsamKhan (personal use)'),
-  AdhanSound('khoja_jumoah', 'أذان - خوجة', 'Adhan - Khoja', 'adhan_khoja_jumoah', 'assets/audio/adhan_khoja_jumoah.mp3',
-      'archive.org Peaseathan_aljumoah (personal use)'),
-  AdhanSound('iran', 'أذان إيراني جميل', 'Beautiful Iranian adhan', 'adhan_iran', 'assets/audio/adhan_iran.mp3',
-      'archive.org beautiful-azan-from-iran (personal use)'),
-  AdhanSound('kaaba', 'أذان الكعبة', 'Kaaba adhan', 'adhan_kaaba', 'assets/audio/adhan_kaaba.mp3',
+  AdhanSound('kaaba', 'أذان الكعبة المشرفة', 'Kaaba adhan', 'adhan_kaaba', 'assets/audio/adhan_kaaba.mp3',
       'archive.org azan-makka-kaaba (personal use)'),
 ];
 
@@ -54,19 +44,15 @@ class ReminderSound {
   String get asset => 'assets/audio/rem_$id.mp3';
 }
 
+/// Real human recordings of the salawat (no bells, no tones).
 const reminderSounds = [
-  ReminderSound('bell', 'جرس هادئ', 'Soft bell'),
-  ReminderSound('bell_low', 'جرس عميق', 'Deep bell'),
-  ReminderSound('chime_up', 'رنين صاعد', 'Rising chime'),
-  ReminderSound('chime_down', 'رنين هابط', 'Falling chime'),
-  ReminderSound('bowl', 'وعاء الصفاء', 'Singing bowl'),
-  ReminderSound('drop', 'قطرة', 'Water drop'),
-  ReminderSound('harp', 'قيثارة', 'Harp'),
-  ReminderSound('marimba', 'ماريمبا', 'Marimba'),
-  ReminderSound('two_tone', 'نغمتان', 'Two tone'),
-  ReminderSound('soft_pad', 'هدوء', 'Soft pad'),
-  ReminderSound('crystal', 'كريستال', 'Crystal'),
-  ReminderSound('calm', 'سكينة', 'Calm'),
+  ReminderSound('mishari', 'اللهم صل وسلم على نبينا محمد - مشاري', 'Salawat - Mishary'),
+  ReminderSound('naqshbandi', 'اللهم صل على سيدنا محمد - النقشبندي', 'Salawat - Al-Naqshbandi'),
+  ReminderSound('bisha', 'اللهم صل على محمد وعلى آل محمد - بيشه وا', 'Salawat - Bishawa'),
+  ReminderSound('soft', 'اللهم صل وسلم على نبينا محمد - هادئ', 'Salawat - calm voice'),
+  ReminderSound('dhakirin', 'اللهم صل على محمد عدد ما ذكره الذاكرون', 'Salawat - as many as the rememberers'),
+  ReminderSound('nabina', 'اللهم صل وسلم على نبينا محمد - ٢', 'Salawat - second voice'),
+  ReminderSound('sayyidina', 'اللهم صل على سيدنا محمد النبي الأمي', 'Salawat - slow recitation'),
 ];
 
 AdhanSound adhanById(String id) => adhanSounds.firstWhere((a) => a.id == id, orElse: () => adhanSounds.first);
@@ -107,7 +93,7 @@ class NotificationService {
       }
       await a.createNotificationChannel(const AndroidNotificationChannel('tone', 'Short tone',
           description: 'Prayer time with a short tone', importance: Importance.high,
-          sound: RawResourceAndroidNotificationSound('chime')));
+          sound: RawResourceAndroidNotificationSound('rem_mishari')));
       for (final r in reminderSounds) {
         await a.createNotificationChannel(AndroidNotificationChannel('rem_${r.id}', 'Dhikr reminder - ${r.en}',
             description: 'Salawat and dhikr reminders', importance: Importance.defaultImportance,
@@ -122,7 +108,7 @@ class NotificationService {
           playSound: false, enableVibration: false));
       await a.createNotificationChannel(const AndroidNotificationChannel('reminder', 'Reminders',
           description: 'Before-prayer and after-adhan reminders', importance: Importance.high,
-          sound: RawResourceAndroidNotificationSound('chime')));
+          sound: RawResourceAndroidNotificationSound('rem_mishari')));
       await a.createNotificationChannel(const AndroidNotificationChannel('persistent', 'Persistent prayer times',
           description: 'Optional always-on notification with today\'s prayer times',
           importance: Importance.low, playSound: false, enableVibration: false));
@@ -166,12 +152,12 @@ class NotificationService {
       case 'reminder':
         channel = 'reminder';
         name = 'Reminders';
-        iosSound = 'chime.mp3';
+        iosSound = 'rem_mishari.mp3';
         break;
       case 'tone':
         channel = 'tone';
         name = 'Short tone';
-        iosSound = 'chime.mp3';
+        iosSound = 'rem_mishari.mp3';
         break;
       case 'vibrate':
         channel = 'vibrate';
@@ -191,7 +177,7 @@ class NotificationService {
     final sound = (channel == 'vibrate' || channel == 'silent')
         ? null
         : RawResourceAndroidNotificationSound(
-            channel == 'tone' || channel == 'reminder' ? 'chime' : adhanById(pn.sound).raw);
+            channel == 'tone' || channel == 'reminder' ? 'rem_mishari' : adhanById(pn.sound).raw);
     return NotificationDetails(
       android: AndroidNotificationDetails(channel, name,
           importance: Importance.max, priority: Priority.high, category: AndroidNotificationCategory.alarm,

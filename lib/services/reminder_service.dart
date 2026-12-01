@@ -13,7 +13,7 @@ class ReminderConfig {
   final String kind; // salawat | dhikr | both
   final String sound; // reminder sound id or 'none'
   final int fromHour, toHour; // active window (wall clock of the selected city)
-  const ReminderConfig({this.enabled = false, this.interval = 60, this.kind = 'both', this.sound = 'bell', this.fromHour = 8, this.toHour = 22});
+  const ReminderConfig({this.enabled = false, this.interval = 60, this.kind = 'both', this.sound = 'mishari', this.fromHour = 8, this.toHour = 22});
 
   ReminderConfig copyWith({bool? enabled, int? interval, String? kind, String? sound, int? fromHour, int? toHour}) => ReminderConfig(
       enabled: enabled ?? this.enabled, interval: interval ?? this.interval, kind: kind ?? this.kind,
@@ -21,7 +21,7 @@ class ReminderConfig {
 
   Map<String, dynamic> toJson() => {'e': enabled, 'i': interval, 'k': kind, 's': sound, 'f': fromHour, 't': toHour};
   factory ReminderConfig.fromJson(Map<String, dynamic> j) => ReminderConfig(
-      enabled: j['e'] ?? false, interval: j['i'] ?? 60, kind: j['k'] ?? 'both', sound: j['s'] ?? 'bell',
+      enabled: j['e'] ?? false, interval: j['i'] ?? 60, kind: j['k'] ?? 'both', sound: j['s'] ?? 'mishari',
       fromHour: j['f'] ?? 8, toHour: j['t'] ?? 22);
 }
 

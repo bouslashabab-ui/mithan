@@ -1,74 +1,71 @@
 #!/usr/bin/env bash
-# Fetches the 15 adhan recordings from their original public sources
-# (Wikimedia Commons + archive.org) and processes them into the app's
-# audio assets. The recordings are NOT stored in this repo: this is a
-# personal-use build and the upstream uploads do not all grant
-# redistribution. Run once before `flutter build`. Idempotent.
+# Fetches the 10 adhan recordings and 7 spoken salawat clips from their original
+# public sources (archive.org) and processes them into the app's audio assets.
+# Personal-use build: the recordings are NOT stored in this repo.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-AUD=assets/audio
-RAW=android/app/src/main/res/raw
-SRC=/tmp/mithan-adhan-src
-mkdir -p "$AUD" "$RAW" "$SRC"
-
-fetch_wm() { # url, outname
-  local url="$1" name="$2"
-  if [ ! -s "$AUD/$name.mp3" ]; then
-    curl -sSL -m 180 -o "$SRC/$name.src" "$url"
-    ffmpeg -loglevel error -y -i "$SRC/$name.src" -ac 1 -b:a 80k "$AUD/$name.mp3"
-  fi
-}
-
-# --- Wikimedia Commons (CC0; Aaqib Azeez is CC BY-SA, credit in README) ---
-fetch_wm "https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg" adhan_beautiful
-fetch_wm "https://upload.wikimedia.org/wikipedia/commons/e/e7/Adhan.ogg" adhan_short
-fetch_wm "https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" adhan_aaqib
-
-# --- archive.org originals (personal use; pulled from the source uploads) ---
+mkdir -p assets/audio android/app/src/main/res/raw /tmp/mithan-src
 python3 - <<'PY'
-import json, urllib.request, urllib.parse, os, subprocess, sys, socket
+import json, urllib.request, urllib.parse, os, subprocess, socket
 socket.setdefaulttimeout(120)
-items = {
-  "AlharamAlmakki_20150129_1734": "adhan_makkah_isha",
-  "MadinahAsrAdhan2913SheikhSurayhi": "adhan_madinah_surayhi",
-  "MakkahAdhanAl-fajr5-9-13SheikhYunusKhoja": "adhan_makkah_fajr_khoja",
-  "3913MakkahDuhurAdhanBySheikhEsamAliKhan": "adhan_makkah_esam",
-  "2913MakkahMaghribAdhanSheikhKhoja": "adhan_makkah_maghrib",
-  "28-1445-13-10-2023": "adhan_aqsa_qazzaz",
-  "AthanAlSerihi": "adhan_serihi",
-  "athan__201409": "adhan_ali_mulla",
-  "ABeautifulAzanSheikhEsamKhan": "adhan_esam_beautiful",
-  "Peaseathan_aljumoah": "adhan_khoja_jumoah",
-  "beautiful-azan-from-iran": "adhan_iran",
-  "azan-makka-kaaba": "adhan_kaaba",
+AUD, SRC = "assets/audio", "/tmp/mithan-src"
+# name: (archive item, exact file or None=smallest/largest mp3, start, duration or None, pick)
+ADHAN = {
+  "adhan_alafasy": "AthanAlafasyHighQuality",
+  "adhan_qatami": "AthanQatami",
+  "adhan_ali_mulla": "athan__201409",
+  "adhan_makkah_isha": "AlharamAlmakki_20150129_1734",
+  "adhan_madinah_surayhi": "MadinahAsrAdhan2913SheikhSurayhi",
+  "adhan_makkah_fajr_khoja": "MakkahAdhanAl-fajr5-9-13SheikhYunusKhoja",
+  "adhan_makkah_maghrib": "2913MakkahMaghribAdhanSheikhKhoja",
+  "adhan_makkah_esam": "3913MakkahDuhurAdhanBySheikhEsamAliKhan",
+  "adhan_serihi": "AthanAlSerihi",
+  "adhan_kaaba": "azan-makka-kaaba",
 }
-aud, src = "assets/audio", "/tmp/mithan-adhan-src"
+# spoken salawat, cut at the verified phrase boundaries (checked by speech-to-text)
+SAL = {
+  "rem_mishari": ("zakrny_20190306", None, 0, 6.8),
+  "rem_naqshbandi": ("20251209_20251209_2027", None, 0, 9.7),
+  "rem_bisha": ("20251213_20251213_2129", None, 0, 5.9),
+  "rem_soft": ("y-2-mate-mp-3cut.net-28", None, 0, 5.9),
+  "rem_dhakirin": ("mp-3cut.net_202512", None, 0, 5.3),
+  "rem_nabina": ("a12_20260820", "a1.mp3", 7.6, 2.6),
+  "rem_sayyidina": ("20251209_20251209_2018", None, 0, 10.0),
+}
+def pick(item, exact, smallest):
+    m = json.load(urllib.request.urlopen(f"https://archive.org/metadata/{item}", timeout=30))
+    fs = [f for f in m["files"] if f["name"].lower().endswith(".mp3") and int(f.get("size", 0) or 0) > 20000]
+    if exact: fs = [f for f in fs if f["name"] == exact]
+    f = sorted(fs, key=lambda x: int(x["size"]))[0 if smallest else -1]
+    s = f"{SRC}/{item}.src"
+    urllib.request.urlretrieve(f"https://archive.org/download/{item}/" + urllib.parse.quote(f["name"]), s)
+    return s
 failed = []
-for item, name in items.items():
-    dst = f"{aud}/{name}.mp3"
-    if os.path.exists(dst) and os.path.getsize(dst) > 0:
-        continue
+def enc(src, dst, ss, t):
+    cmd = ["ffmpeg", "-loglevel", "error", "-y"]
+    if ss: cmd += ["-ss", str(ss)]
+    cmd += ["-i", src]
+    af = "loudnorm=I=-16:TP=-1.5:LRA=11"
+    if t:
+        cmd += ["-t", str(t)]; af += f",afade=t=out:st={max(t-0.25,0)}:d=0.25"
+    else:
+        cmd += ["-t", "340"]
+    subprocess.run(cmd + ["-af", af, "-ac", "1", "-ar", "44100", "-b:a", "64k", dst], check=True)
+for name, item in ADHAN.items():
+    dst = f"{AUD}/{name}.mp3"
+    if os.path.getsize(dst) > 0 if os.path.exists(dst) else False: continue
     try:
-        m = json.load(urllib.request.urlopen(f"https://archive.org/metadata/{item}", timeout=30))
-        files = [f for f in m.get("files", []) if f["name"].lower().endswith((".mp3", ".ogg", ".m4a", ".wav", ".flac"))]
-        files = [f for f in files if int(f.get("size", 0) or 0) > 20000]
-        mp3 = [f for f in files if f["name"].lower().endswith(".mp3")] or files
-        f = sorted(mp3, key=lambda x: int(x.get("size", 0)))[0]
-        url = f"https://archive.org/download/{item}/" + urllib.parse.quote(f["name"])
-        s = f"{src}/{item}.src"
-        urllib.request.urlretrieve(url, s)
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", s, "-t", "200",
-                        "-af", "afade=t=out:st=195:d=5", "-ac", "1", "-b:a", "56k", dst], check=True)
-        print("ok", name)
+        enc(pick(item, None, True), dst, 0, None); print("ok", name)
     except Exception as e:
-        print("FAILED", item, name, e)
-        failed.append(name)
+        print("FAILED", name, e); failed.append(name)
+for name, (item, exact, ss, t) in SAL.items():
+    dst = f"{AUD}/{name}.mp3"
+    if os.path.exists(dst) and os.path.getsize(dst) > 0: continue
+    try:
+        enc(pick(item, exact, False), dst, ss, t); print("ok", name)
+    except Exception as e:
+        print("FAILED", name, e); failed.append(name)
 if failed:
-    print("WARNING: some adhan sources failed, continuing without them:", ",".join(failed))
+    print("FAILED SOURCES:", ",".join(failed)); raise SystemExit(7)
 PY
-
-for f in "$AUD"/adhan_*.mp3; do
-  b=$(basename "$f")
-  [ -s "$RAW/$b" ] || cp "$f" "$RAW/$b"
-done
-echo "adhan assets ready: $(ls "$AUD"/adhan_*.mp3 | wc -l) files"
+echo "audio ready: $(ls assets/audio/adhan_*.mp3 | wc -l) adhan, $(ls assets/audio/rem_*.mp3 | wc -l) salawat"

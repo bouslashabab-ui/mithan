@@ -9,13 +9,13 @@ class PrayerNotif {
   final int before; // minutes before (0 = off)
   final String mode; // 'adhan' | 'tone' | 'vibrate' | 'silent'
   final int remind; // reminder to pray N min after adhan (0 = off)
-  const PrayerNotif({this.adhan = true, this.sound = 'beautiful', this.before = 0, this.mode = 'adhan', this.remind = 0});
+  const PrayerNotif({this.adhan = true, this.sound = 'alafasy', this.before = 0, this.mode = 'adhan', this.remind = 0});
   PrayerNotif copyWith({bool? adhan, String? sound, int? before, String? mode, int? remind}) => PrayerNotif(
       adhan: adhan ?? this.adhan, sound: sound ?? this.sound, before: before ?? this.before,
       mode: mode ?? this.mode, remind: remind ?? this.remind);
   Map<String, dynamic> toJson() => {'a': adhan, 's': sound, 'b': before, 'm': mode, 'r': remind};
   factory PrayerNotif.fromJson(Map<String, dynamic> j) => PrayerNotif(
-      adhan: j['a'] ?? true, sound: j['s'] ?? 'beautiful', before: j['b'] ?? 0, mode: j['m'] ?? 'adhan', remind: j['r'] ?? 0);
+      adhan: j['a'] ?? true, sound: j['s'] ?? 'alafasy', before: j['b'] ?? 0, mode: j['m'] ?? 'adhan', remind: j['r'] ?? 0);
 }
 
 class AppSettings {

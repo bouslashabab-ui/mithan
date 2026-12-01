@@ -13,6 +13,10 @@ import 'services/notification_service.dart';
 import 'services/widget_service.dart';
 import 'services/reminder_service.dart';
 import 'services/ui_sfx.dart';
+import 'services/update_service.dart';
+import 'widgets/update_dialog.dart';
+
+final navKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,6 +45,28 @@ class _MithanAppState extends ConsumerState<MithanApp> with WidgetsBindingObserv
     WidgetsBinding.instance.addObserver(this);
     NotificationService.afterReschedule = () => ReminderService.schedule(ref.read(settingsProvider), ref.read(reminderProvider));
     WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+    _scheduleUpdateCheck();
+  }
+
+  bool _updateShown = false;
+  void _scheduleUpdateCheck() {
+    if (!UpdateService.supported) return;
+    Future.delayed(const Duration(seconds: 8), () async {
+      try {
+        final info = await UpdateService.check();
+        if (info == null) return;
+        for (var i = 0; i < 20 && mounted; i++) {
+          if (!_splash && !_memorial && navKey.currentContext != null) {
+            if (!_updateShown) {
+              _updateShown = true;
+              await showUpdateDialog(navKey.currentContext!, info);
+            }
+            return;
+          }
+          await Future.delayed(const Duration(seconds: 3));
+        }
+      } catch (_) {}
+    });
   }
 
   @override
@@ -83,6 +109,7 @@ class _MithanAppState extends ConsumerState<MithanApp> with WidgetsBindingObserv
     return LScope(
       l: l,
       child: MaterialApp(
+        navigatorKey: navKey,
         title: 'صدقة',
         debugShowCheckedModeBanner: false,
         theme: t.data(l.rtl),

@@ -30,11 +30,29 @@ android {
         versionName = flutter.versionName
     }
 
+    // One fixed release key for every build, so updates install over the old app.
+    // The keystore is injected by CI (secrets); a release build without it fails on purpose.
+    val ksPath: String? = System.getenv("SADAQA_KS_PATH")
+    signingConfigs {
+        if (ksPath != null) {
+            create("sadaqa") {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("SADAQA_KS_PASS")
+                keyAlias = "sadaqa"
+                keyPassword = System.getenv("SADAQA_KS_PASS")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (ksPath != null) {
+                signingConfig = signingConfigs.getByName("sadaqa")
+            } else if (System.getenv("CI") != null) {
+                throw GradleException("Release signing key missing: refusing to sign with a debug key")
+            } else {
+                signingConfig = signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = false
             isShrinkResources = false
         }

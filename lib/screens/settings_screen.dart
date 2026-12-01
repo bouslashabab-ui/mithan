@@ -6,6 +6,8 @@ import 'package:share_plus/share_plus.dart';
 import '../core/l10n.dart';
 import '../core/settings.dart';
 import '../services/ui_sfx.dart';
+import '../services/update_service.dart';
+import '../widgets/update_dialog.dart';
 import '../core/theme.dart';
 import '../data/cities.dart';
 import '../prayer/prayer_engine.dart';
@@ -112,6 +114,19 @@ class SettingsScreen extends ConsumerWidget {
           SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.s('صوت المسبحة', 'Tasbih click sound')), value: s.tasbihSound, onChanged: (v) => n.update((x) => x.copyWith(tasbihSound: v))),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.s('أصوات التفاعل', 'Interaction sounds')), subtitle: Text(l.s('صوت عند الضغط والتنقل', 'Sounds on taps and navigation'), style: const TextStyle(fontSize: 11)), value: s.sfxEnabled, onChanged: (v) { UISfx.toggle(); n.update((x) => x.copyWith(sfxEnabled: v)); }),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.s('متابعة الصلاة', 'Prayer tracker')), value: s.trackerEnabled, onChanged: (v) => n.update((x) => x.copyWith(trackerEnabled: v))),
+        ])),
+        SectionTitle(l.s('التحديثات', 'Updates')),
+        MCard(child: Column(children: [
+          ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.system_update), title: const Text('تحقق من التحديثات'), subtitle: const Text('تثبيت النسخة الجديدة فوق القديمة مباشرة', style: TextStyle(fontSize: 11)), onTap: () async {
+            if (!UpdateService.supported) { toast(context, 'التحديث متاح على أندرويد فقط'); return; }
+            try {
+              final info = await UpdateService.check();
+              if (!context.mounted) return;
+              if (info == null) { toast(context, 'أنت على آخر نسخة'); } else { await showUpdateDialog(context, info); }
+            } catch (e) {
+              if (context.mounted) toast(context, 'تعذر التحقق من التحديثات: $e');
+            }
+          }),
         ])),
         SectionTitle(l.s('النسخ الاحتياطي', 'Backup')),
         MCard(child: Column(children: [
