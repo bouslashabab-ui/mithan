@@ -3,7 +3,12 @@
 set -uo pipefail
 set -x
 command -v ffmpeg >/dev/null 2>&1 || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
-bash tool/fetch_audio.sh || exit 5
+if [ -f LEAN_BUILD ]; then
+  echo "LEAN build: skipping adhan audio fetch (chime + reminder sounds only)"
+  mkdir -p assets/audio android/app/src/main/res/raw
+else
+  bash tool/fetch_audio.sh || exit 5
+fi
 flutter --version
 flutter pub get || exit 10
 echo "=== analyze ==="

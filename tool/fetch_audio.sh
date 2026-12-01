@@ -26,7 +26,8 @@ fetch_wm "https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim
 
 # --- archive.org originals (personal use; pulled from the source uploads) ---
 python3 - <<'PY'
-import json, urllib.request, urllib.parse, os, subprocess, sys
+import json, urllib.request, urllib.parse, os, subprocess, sys, socket
+socket.setdefaulttimeout(120)
 items = {
   "AlharamAlmakki_20150129_1734": "adhan_makkah_isha",
   "MadinahAsrAdhan2913SheikhSurayhi": "adhan_madinah_surayhi",
