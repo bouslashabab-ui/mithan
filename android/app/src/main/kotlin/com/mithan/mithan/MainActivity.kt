@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
+import android.os.StatFs
 import android.provider.Settings
 import java.io.File
 import androidx.core.content.FileProvider
@@ -37,6 +38,14 @@ class MainActivity : FlutterActivity() {
                         @Suppress("DEPRECATION")
                         val code = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else pi.versionCode.toLong()
                         result.success(code)
+                    } catch (e: Exception) {
+                        result.success(-1L)
+                    }
+                }
+                "freeBytes" -> {
+                    try {
+                        val st = StatFs(cacheDir.absolutePath)
+                        result.success(st.availableBytes)
                     } catch (e: Exception) {
                         result.success(-1L)
                     }

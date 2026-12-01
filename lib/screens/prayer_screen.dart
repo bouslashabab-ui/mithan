@@ -186,10 +186,17 @@ class _PrayerNotifScreenState extends ConsumerState<PrayerNotifScreen> {
         ],
         SectionTitle(l.s('تذكير قبل الصلاة', 'Reminder before prayer')),
         MCard(child: Wrap(spacing: 8, children: [
-          for (final m in [0, 5, 10, 15, 30])
+          for (final m in [0, 5, 10, 15])
             ChoiceChip(
                 label: Text(m == 0 ? l.s('بدون', 'Off') : l.s('$m دقيقة', '$m min')),
                 selected: pn.before == m, onSelected: (_) => _set((p) => p.copyWith(before: m))),
+        ])),
+        SectionTitle(l.s('الإقامة بعد الأذان', 'Iqama after adhan')),
+        MCard(child: Wrap(spacing: 8, children: [
+          for (final m in [0, 3, 5, 10, 15, 20])
+            ChoiceChip(
+                label: Text(m == 0 ? l.s('بدون', 'Off') : l.s('$m دقيقة', '$m min')),
+                selected: pn.iqama == m, onSelected: (_) => _set((p) => p.copyWith(iqama: m))),
         ])),
         SectionTitle(l.s('تذكير بعد الأذان', 'Reminder after adhan')),
         MCard(child: Wrap(spacing: 8, children: [

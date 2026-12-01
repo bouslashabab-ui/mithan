@@ -23,7 +23,7 @@ flutter analyze --no-fatal-infos || echo "ANALYZE_HAD_ISSUES"
 echo "=== test ==="
 flutter test || echo "TESTS_FAILED"
 echo "=== build ==="
-flutter build apk --release || exit 20
+flutter build apk --release --target-platform android-arm,android-arm64 || exit 20
 APK=build/app/outputs/flutter-apk/app-release.apk
 ls -la "$APK" || exit 21
 

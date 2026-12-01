@@ -59,6 +59,14 @@ class UpdateService {
   static Future<void> openInstallSettings() async => _ch.invokeMethod('installSettings');
 
   static Future<File> download(UpdateInfo i, void Function(double) onProgress) async {
+    // Android needs room for the downloaded file plus the installed copy and optimised code.
+    final free = (await _ch.invokeMethod('freeBytes')) as int? ?? -1;
+    final need = (i.size > 0 ? i.size : 110 * 1024 * 1024) * 5 ~/ 2;
+    if (free >= 0 && free < need) {
+      final needMb = (need / 1048576).ceil();
+      final freeMb = (free / 1048576).floor();
+      throw UpdateException('المساحة الفارغة على الهاتف غير كافية. المتاح $freeMb م.ب والمطلوب حوالي $needMb م.ب. احذف بعض الملفات أو التطبيقات ثم حاول مرة أخرى.');
+    }
     final dir = await getTemporaryDirectory();
     final f = File('${dir.path}/sadaqa-update-${i.code}.apk');
     if (await f.exists()) await f.delete();

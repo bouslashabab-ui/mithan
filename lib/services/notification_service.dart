@@ -261,7 +261,7 @@ class NotificationService {
           final pn = s.notif[k];
           final idx = fiveIdx[k];
           final at = day.times.all[idx];
-          final base = (d * 5 + k) * 3;
+          final base = (d * 5 + k) * 4;
           final name = _name(l, idx);
           final timeStr = fmt12(day.wall(at), ar: l.ar);
           if (pn.adhan && at.isAfter(now)) {
@@ -280,6 +280,18 @@ class NotificationService {
                   androidScheduleMode: mode,
                   title: l.s('$name بعد ${pn.before} دقيقة', '$name in ${pn.before} minutes'),
                   body: timeStr, payload: 'before:$idx');
+              n++;
+            }
+          }
+          if (pn.adhan && pn.iqama > 0) {
+            final qt = at.add(Duration(minutes: pn.iqama));
+            if (qt.isAfter(now)) {
+              await _p.zonedSchedule(
+                  id: base + 3, scheduledDate: _tz(qt), notificationDetails: _details(pn, reminder: true),
+                  androidScheduleMode: mode,
+                  title: l.s('إقامة صلاة $name', 'Iqama: $name'),
+                  body: l.s('حان وقت إقامة الصلاة، قوموا إلى صلاتكم.', 'It is time for the iqama.'),
+                  payload: 'iqama:$idx');
               n++;
             }
           }

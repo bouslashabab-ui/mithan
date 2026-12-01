@@ -91,6 +91,7 @@ void main() {
   testWidgets('more dark', (t) => shot(t, 'more_dark', screen: 'more'));
   testWidgets('update dark', (t) => shot(t, 'update_dark', screen: 'update'));
   testWidgets('reminders dark', (t) => shot(t, 'reminders_dark', screen: 'reminders'));
+  testWidgets('adhan dark', (t) => shot(t, 'adhan_dark', screen: 'adhan'));
   testWidgets('home dark', (t) => shot(t, 'home_dark'));
   testWidgets('home light', (t) => shot(t, 'home_light', light: true));
   testWidgets('prayer dark', (t) => shot(t, 'prayer_dark', tab: 1));
