@@ -17,6 +17,7 @@ import 'screens/reminders_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/prayer_screen.dart';
 import 'screens/quran_screen.dart';
+import 'screens/adhkar_screen.dart';
 
 class _DemoSettings extends SettingsNotifier {
   _DemoSettings(this.s);
@@ -78,6 +79,7 @@ class DemoApp extends ConsumerWidget {
       'reminders': const RemindersScreen(),
       'adhan': const AdhanLibraryScreen(),
       'reader': const ReaderScreen(surah: 1),
+      'adhkarhome': const AdhkarHome(),
     };
     return LScope(
       l: l,

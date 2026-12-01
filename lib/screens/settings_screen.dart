@@ -68,8 +68,8 @@ class SettingsScreen extends ConsumerWidget {
             if (id != null) { await n.update((x) => x.copyWith(method: id)); await _resched(ref); }
           }),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.s('العصر بالمذهب الحنفي', 'Hanafi Asr')), value: s.hanafi, onChanged: (v) async { await n.update((x) => x.copyWith(hanafi: v)); await _resched(ref); }),
-          ListTile(contentPadding: EdgeInsets.zero, title: Text(l.s('الخطوط العليا', 'High latitudes')), subtitle: Text(['none', 'night middle', '1/7 night', 'angle based'][s.highLat]), onTap: () async {
-            final i = await showDialog<int>(context: context, builder: (c) => SimpleDialog(children: [for (var i = 0; i < 4; i++) SimpleDialogOption(onPressed: () => Navigator.pop(c, i), child: Text(['none', 'night middle', '1/7 night', 'angle based'][i]))]));
+          ListTile(contentPadding: EdgeInsets.zero, title: Text(l.s('الخطوط العليا', 'High latitudes')), subtitle: Text(l.s(['بدون', 'منتصف الليل', 'سبع الليل', 'حسب الزاوية'][s.highLat], ['None', 'Middle of the night', 'One seventh', 'Angle based'][s.highLat])), onTap: () async {
+            final i = await showDialog<int>(context: context, builder: (c) => SimpleDialog(children: [for (var i = 0; i < 4; i++) SimpleDialogOption(onPressed: () => Navigator.pop(c, i), child: Text(l.s(['بدون', 'منتصف الليل', 'سبع الليل', 'حسب الزاوية'][i], ['None', 'Middle of the night', 'One seventh', 'Angle based'][i])))]));
             if (i != null) { await n.update((x) => x.copyWith(highLat: i)); await _resched(ref); }
           }),
           ExpansionTile(tilePadding: EdgeInsets.zero, title: Text(l.s('تعديل يدوي بالدقائق', 'Manual adjustment (minutes)')), children: [
