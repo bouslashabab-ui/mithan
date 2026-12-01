@@ -2,6 +2,7 @@
 # MITHAN CI build script. Called by .github/workflows/build.yml.
 set -uo pipefail
 set -x
+command -v ffmpeg >/dev/null 2>&1 || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
 bash tool/fetch_audio.sh || exit 5
 flutter --version
 flutter pub get || exit 10
