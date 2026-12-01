@@ -30,5 +30,6 @@ ls -la "$APK" || exit 21
 TAG=v1.0.0
 export GH_TOKEN="${GH_TOKEN:?}"
 gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "MITHAN v1.0.0" --notes "Android APK (debug-signed, installable). iOS needs a Mac to build." || true
-gh release upload "$TAG" "$APK#mithan-v1.0.0.apk" --clobber || exit 22
+cp "$APK" /tmp/mithan-v1.0.0.apk
+gh release upload "$TAG" /tmp/mithan-v1.0.0.apk --clobber || exit 22
 echo "=== DONE: release asset uploaded ==="
