@@ -208,14 +208,10 @@ class AdhanLibraryScreen extends ConsumerStatefulWidget {
 }
 
 class _AdhanLibraryScreenState extends ConsumerState<AdhanLibraryScreen> {
-  final AudioPlayer _p = AudioPlayer();
+  AudioPlayer get _p => AppAudio.player;
   String? playing;
 
-  @override
-  void dispose() {
-    _p.dispose();
-    super.dispose();
-  }
+
 
   Future<void> _toggle(AdhanSound a) async {
     if (playing == a.id) {

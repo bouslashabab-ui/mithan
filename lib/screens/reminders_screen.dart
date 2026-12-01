@@ -17,14 +17,10 @@ class RemindersScreen extends ConsumerStatefulWidget {
 }
 
 class _RemindersScreenState extends ConsumerState<RemindersScreen> {
-  final AudioPlayer _p = AudioPlayer();
+  AudioPlayer get _p => AppAudio.player;
   String? playing;
 
-  @override
-  void dispose() {
-    _p.dispose();
-    super.dispose();
-  }
+
 
   Future<void> _play(ReminderSound r) async {
     try {

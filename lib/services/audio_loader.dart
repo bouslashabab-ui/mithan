@@ -12,3 +12,9 @@ Future<AudioSource> assetFileSource(String asset) async {
   await f.writeAsBytes(bd.buffer.asUint8List());
   return AudioSource.file(f.path);
 }
+
+/// just_audio_background supports ONE player instance app-wide.
+/// Every just_audio consumer must use this shared player.
+class AppAudio {
+  static final AudioPlayer player = AudioPlayer();
+}

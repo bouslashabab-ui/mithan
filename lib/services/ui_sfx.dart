@@ -1,32 +1,31 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
-import 'package:just_audio/just_audio.dart';
-import 'audio_loader.dart';
 
-/// Tiny preloaded UI interaction sounds (self-generated, bundled in assets/audio).
+/// Tiny UI interaction sounds (self-generated, bundled in assets/audio).
+/// Uses audioplayers (own native stack) because just_audio_background allows
+/// only one player instance, which belongs to AppAudio.
 class UISfx {
-  static final Map<String, AudioPlayer> _players = {};
+  static AudioPlayer? _p;
   static bool enabled = true;
   static bool _ready = false;
 
   static Future<void> init() async {
     if (kIsWeb || _ready) return;
     _ready = true;
-    for (final n in ['ui_tap', 'ui_swoosh', 'ui_toggle', 'ui_success']) {
+    try {
       final p = AudioPlayer();
-      try {
-        await p.setAudioSource(await assetFileSource('assets/audio/$n.mp3'));
-        await p.setVolume(0.5);
-        _players[n] = p;
-      } catch (_) {}
-    }
+      await p.setReleaseMode(ReleaseMode.stop);
+      _p = p;
+    } catch (_) {}
   }
 
   static void play(String name) {
     if (!enabled) return;
-    final p = _players[name];
+    final p = _p;
     if (p == null) return;
     try {
-      p.seek(Duration.zero).then((_) => p.play());
+      p.stop();
+      p.play(AssetSource('audio/$name.mp3'), volume: 0.5);
     } catch (_) {}
   }
 

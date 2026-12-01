@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'audio_loader.dart';
 import 'package:path_provider/path_provider.dart';
 import 'data_repo.dart';
 
@@ -21,7 +22,7 @@ const reciters = [
 ];
 
 class QuranAudio {
-  static final AudioPlayer player = AudioPlayer();
+  static final AudioPlayer player = AppAudio.player;
   static int? currentSurah;
 
   static Future<Directory> _dir(String reciter) async {
