@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:just_audio_background/just_audio_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/l10n.dart';
 import 'core/settings.dart';
@@ -18,13 +17,6 @@ import 'services/ui_sfx.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   prefsInstance = await SharedPreferences.getInstance();
-  try {
-    await JustAudioBackground.init(
-      androidNotificationChannelId: 'com.mithan.audio',
-      androidNotificationChannelName: 'Quran audio',
-      androidNotificationOngoing: true,
-    );
-  } catch (_) {}
   try {
     await NotificationService.init();
   } catch (_) {}

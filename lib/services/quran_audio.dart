@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
 import 'audio_loader.dart';
 import 'package:path_provider/path_provider.dart';
 import 'data_repo.dart';
@@ -81,9 +80,8 @@ class QuranAudio {
     final sources = <AudioSource>[];
     for (var a = 1; a <= info.count; a++) {
       final g = info.startGlobal + a - 1;
-      final tag = MediaItem(id: '$reciter-$g', title: '${info.ar} - ${a}', album: 'صدقة', artist: rec.ar);
       final f = File('${d.path}/$g.mp3');
-      sources.add(await f.exists() ? AudioSource.file(f.path, tag: tag) : AudioSource.uri(Uri.parse(url(reciter, g)), tag: tag));
+      sources.add(await f.exists() ? AudioSource.file(f.path) : AudioSource.uri(Uri.parse(url(reciter, g))));
     }
     currentSurah = surah;
     await player.setAudioSources(sources, initialIndex: fromAyah - 1);
