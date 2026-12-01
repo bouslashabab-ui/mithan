@@ -44,6 +44,7 @@ class AppSettings {
   final bool sfxEnabled;
   final bool showTranslation, showTafsir;
   final String adhkarLangTranslit;
+  final bool dua; // post-adhan du'a (separate from the adhan and the iqama)
 
   const AppSettings({
     this.lang = 'ar', this.theme = 'royal', this.themeMode = 'dark',
@@ -57,7 +58,7 @@ class AppSettings {
     this.persistent = false, this.keepAwake = false,
     this.quranFont = 28, this.quranFontFamily = 'AmiriQuran', this.quranNight = false,
     this.reciter = 'ar.alafasy', this.playSpeed = 1.0,
-    this.showTranslation = false, this.showTafsir = false, this.adhkarLangTranslit = '',
+    this.showTranslation = false, this.showTafsir = false, this.adhkarLangTranslit = '', this.dua = true,
   });
 
   PrayerSettings get prayerSettings => PrayerSettings(
@@ -68,7 +69,7 @@ class AppSettings {
     String? tzName, String? method, bool? hanafi, int? highLat, List<int>? offsets, int? hijriOffset,
     bool? notifEnabled, List<PrayerNotif>? notif, double? volume, bool? haptics, bool? tasbihSound,
     bool? trackerEnabled, bool? persistent, bool? keepAwake, bool? sfxEnabled, double? quranFont, String? quranFontFamily,
-    bool? quranNight, String? reciter, double? playSpeed, bool? showTranslation, bool? showTafsir,
+    bool? quranNight, String? reciter, double? playSpeed, bool? showTranslation, bool? showTafsir, bool? dua,
   }) =>
       AppSettings(
         lang: lang ?? this.lang, theme: theme ?? this.theme, themeMode: themeMode ?? this.themeMode,
@@ -82,7 +83,7 @@ class AppSettings {
         keepAwake: keepAwake ?? this.keepAwake, quranFont: quranFont ?? this.quranFont,
         quranFontFamily: quranFontFamily ?? this.quranFontFamily, quranNight: quranNight ?? this.quranNight,
         reciter: reciter ?? this.reciter, playSpeed: playSpeed ?? this.playSpeed,
-        showTranslation: showTranslation ?? this.showTranslation, showTafsir: showTafsir ?? this.showTafsir,
+        showTranslation: showTranslation ?? this.showTranslation, showTafsir: showTafsir ?? this.showTafsir, dua: dua ?? this.dua,
       );
 
   Map<String, dynamic> toJson() => {
@@ -92,7 +93,7 @@ class AppSettings {
         'notif': notif.map((e) => e.toJson()).toList(), 'volume': volume, 'haptics': haptics,
         'tasbihSound': tasbihSound, 'tracker': trackerEnabled, 'sfx': sfxEnabled, 'persistent': persistent, 'keepAwake': keepAwake,
         'qFont': quranFont, 'qFamily': quranFontFamily, 'qNight': quranNight, 'reciter': reciter,
-        'speed': playSpeed, 'qTr': showTranslation, 'qTf': showTafsir,
+        'speed': playSpeed, 'qTr': showTranslation, 'qTf': showTafsir, 'dua': dua,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) {
@@ -111,7 +112,7 @@ class AppSettings {
       persistent: j['persistent'] ?? false, keepAwake: j['keepAwake'] ?? false,
       quranFont: (j['qFont'] ?? 28).toDouble(), quranFontFamily: j['qFamily'] ?? 'AmiriQuran',
       quranNight: j['qNight'] ?? false, reciter: j['reciter'] ?? 'ar.alafasy',
-      playSpeed: (j['speed'] ?? 1.0).toDouble(), showTranslation: j['qTr'] ?? false, showTafsir: j['qTf'] ?? false,
+      playSpeed: (j['speed'] ?? 1.0).toDouble(), showTranslation: j['qTr'] ?? false, showTafsir: j['qTf'] ?? false, dua: j['dua'] ?? true,
     );
   }
 }

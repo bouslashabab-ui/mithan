@@ -19,6 +19,7 @@ import 'screens/ramadan_screen.dart';
 import 'screens/reminders_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/prayer_screen.dart';
+import 'screens/iqama_screen.dart';
 import 'screens/quran_screen.dart';
 import 'screens/adhkar_screen.dart';
 import 'screens/memorial_screen.dart';
@@ -82,6 +83,10 @@ class DemoApp extends ConsumerWidget {
       'ramadan': const RamadanScreen(),
       'reminders': const RemindersScreen(),
       'adhan': const AdhanLibraryScreen(),
+      'adhan_fajr': const AdhanLibraryScreen(pick: 'alafasy', prayer: 0),
+      'adhan_dhuhr': const AdhanLibraryScreen(pick: 'alafasy_reg', prayer: 1),
+      'iqama': const IqamaDuaScreen(),
+      'prayernotif': const PrayerNotifScreen(initial: 1),
       'reader': const ReaderScreen(surah: 1),
       'adhkarhome': const AdhkarHome(),
       'memorial': MemorialScreen(onDone: () {}),

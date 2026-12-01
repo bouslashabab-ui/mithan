@@ -1,3 +1,4 @@
+import 'dart:convert' show jsonDecode;
 import 'dart:io' show File, Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -9,32 +10,39 @@ import '../core/l10n.dart';
 import '../core/settings.dart';
 import 'prayer_service.dart';
 
+const iqamaTextShort =
+    'الله أكبر الله أكبر، أشهد أن لا إله إلا الله، أشهد أن محمدًا رسول الله، حي على الصلاة، حي على الفلاح، قد قامت الصلاة قد قامت الصلاة، الله أكبر الله أكبر، لا إله إلا الله';
+
 class AdhanSound {
   final String id, ar, en, raw, asset, credit;
-  const AdhanSound(this.id, this.ar, this.en, this.raw, this.asset, this.credit);
+  final bool fajr; // the recording contains "as-salatu khayrun minan-nawm" (verified by speech-to-text)
+  final int secs; // length in seconds (rounded up), used to time the post-adhan du'a
+  const AdhanSound(this.id, this.ar, this.en, this.raw, this.asset, this.credit, {this.fajr = false, this.secs = 240});
 }
 
 const adhanSounds = [
-  AdhanSound('alafasy', 'أذان - مشاري العفاسي', 'Adhan - Mishary Alafasy', 'adhan_alafasy', 'assets/audio/adhan_alafasy.mp3',
-      'archive.org AthanAlafasyHighQuality (personal use)'),
+  AdhanSound('alafasy', 'أذان الفجر - مشاري العفاسي', 'Fajr adhan - Mishary Alafasy', 'adhan_alafasy', 'assets/audio/adhan_alafasy.mp3',
+      'archive.org AthanAlafasyHighQuality (personal use)', fajr: true, secs: 276),
+  AdhanSound('alafasy_reg', 'أذان - مشاري العفاسي', 'Adhan - Mishary Alafasy', 'adhan_alafasy_reg', 'assets/audio/adhan_alafasy_reg.mp3',
+      'archive.org AthanAlafasyHighQuality, Fajr phrase removed (personal use)', secs: 241),
   AdhanSound('qatami', 'أذان - ناصر القطامي', 'Adhan - Nasser Al-Qatami', 'adhan_qatami', 'assets/audio/adhan_qatami.mp3',
-      'archive.org AthanQatami (personal use)'),
+      'archive.org AthanQatami (personal use)', secs: 133),
   AdhanSound('ali_mulla', 'أذان - علي ملا', 'Adhan - Ali Mulla', 'adhan_ali_mulla', 'assets/audio/adhan_ali_mulla.mp3',
-      'archive.org athan__201409 (personal use)'),
+      'archive.org athan__201409 (personal use)', secs: 238),
   AdhanSound('makkah_isha', 'أذان الحرم المكي - العشاء', 'Makkah Haram - Isha', 'adhan_makkah_isha', 'assets/audio/adhan_makkah_isha.mp3',
-      'archive.org AlharamAlmakki_20150129_1734 (personal use)'),
+      'archive.org AlharamAlmakki_20150129_1734 (personal use)', secs: 229),
   AdhanSound('madinah_surayhi', 'أذان المسجد النبوي - السريحي', 'Madinah - Sheikh Surayhi', 'adhan_madinah_surayhi', 'assets/audio/adhan_madinah_surayhi.mp3',
-      'archive.org MadinahAsrAdhan2913SheikhSurayhi (personal use)'),
+      'archive.org MadinahAsrAdhan2913SheikhSurayhi (personal use)', secs: 210),
   AdhanSound('makkah_fajr_khoja', 'أذان مكة - الفجر - يونس خوجة', 'Makkah Fajr - Yunus Khoja', 'adhan_makkah_fajr_khoja', 'assets/audio/adhan_makkah_fajr_khoja.mp3',
-      'archive.org MakkahAdhanAl-fajr5-9-13SheikhYunusKhoja (personal use)'),
+      'archive.org MakkahAdhanAl-fajr5-9-13SheikhYunusKhoja (personal use)', fajr: true, secs: 334),
   AdhanSound('makkah_maghrib', 'أذان مكة - المغرب - خوجة', 'Makkah Maghrib - Khoja', 'adhan_makkah_maghrib', 'assets/audio/adhan_makkah_maghrib.mp3',
-      'archive.org 2913MakkahMaghribAdhanSheikhKhoja (personal use)'),
+      'archive.org 2913MakkahMaghribAdhanSheikhKhoja (personal use)', secs: 208),
   AdhanSound('makkah_esam', 'أذان مكة - عصام خان', 'Makkah - Esam Ali Khan', 'adhan_makkah_esam', 'assets/audio/adhan_makkah_esam.mp3',
-      'archive.org 3913MakkahDuhurAdhanBySheikhEsamAliKhan (personal use)'),
+      'archive.org 3913MakkahDuhurAdhanBySheikhEsamAliKhan (personal use)', secs: 225),
   AdhanSound('serihi', 'أذان - السريحي', 'Adhan - Al Serihi', 'adhan_serihi', 'assets/audio/adhan_serihi.mp3',
-      'archive.org AthanAlSerihi (personal use)'),
+      'archive.org AthanAlSerihi (personal use)', secs: 216),
   AdhanSound('kaaba', 'أذان الكعبة المشرفة', 'Kaaba adhan', 'adhan_kaaba', 'assets/audio/adhan_kaaba.mp3',
-      'archive.org azan-makka-kaaba (personal use)'),
+      'archive.org azan-makka-kaaba (personal use)', secs: 285),
 ];
 
 class ReminderSound {
@@ -56,6 +64,24 @@ const reminderSounds = [
 ];
 
 AdhanSound adhanById(String id) => adhanSounds.firstWhere((a) => a.id == id, orElse: () => adhanSounds.first);
+
+/// "as-salatu khayrun minan-nawm" belongs to Fajr only: Fajr uses voices that contain it,
+/// every other prayer uses voices that do not.
+bool adhanFitsPrayer(AdhanSound a, int k) => k == 0 ? a.fajr : !a.fajr;
+List<AdhanSound> adhanVoicesFor(int k) => [for (final a in adhanSounds) if (adhanFitsPrayer(a, k)) a];
+
+/// Voice that really plays for prayer [k] (0 = Fajr). A saved voice that does not fit is swapped
+/// at schedule time, so no stored setting needs migrating.
+AdhanSound effectiveAdhan(int k, String id) {
+  final a = adhanById(id);
+  if (adhanFitsPrayer(a, k)) return a;
+  return adhanById(k == 0 ? 'alafasy' : 'alafasy_reg');
+}
+
+@pragma('vm:entry-point')
+void notificationActionBackground(NotificationResponse r) {
+  // "Stop adhan" button: the plugin cancels the notification (which stops its sound); nothing else to do.
+}
 
 class ScheduleReport {
   final int scheduled;
@@ -82,7 +108,11 @@ class NotificationService {
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
       ),
-      onDidReceiveNotificationResponse: (r) => onTap?.call(r.payload),
+      onDidReceiveNotificationResponse: (r) {
+        if (r.actionId == 'stop_adhan') return;
+        onTap?.call(r.payload);
+      },
+      onDidReceiveBackgroundNotificationResponse: notificationActionBackground,
     );
     final a = _p.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     if (a != null) {
@@ -101,6 +131,9 @@ class NotificationService {
       }
       await a.createNotificationChannel(const AndroidNotificationChannel('rem_silent', 'Dhikr reminder - silent',
           description: 'Salawat and dhikr reminders without sound', importance: Importance.low, playSound: false));
+      await a.createNotificationChannel(const AndroidNotificationChannel('dua', 'Du\'a after adhan',
+          description: 'Text of the du\'a after the adhan', importance: Importance.high,
+          playSound: false, enableVibration: false));
       await a.createNotificationChannel(const AndroidNotificationChannel('vibrate', 'Vibration only',
           description: 'Prayer time with vibration only', importance: Importance.high, playSound: false));
       await a.createNotificationChannel(const AndroidNotificationChannel('silent', 'Silent',
@@ -144,7 +177,8 @@ class NotificationService {
     await a?.requestExactAlarmsPermission();
   }
 
-  static NotificationDetails _details(PrayerNotif pn, {bool reminder = false}) {
+  static NotificationDetails _details(PrayerNotif pn, {bool reminder = false, int k = 0, String? big}) {
+    final eff = effectiveAdhan(k, pn.sound);
     String channel;
     String name;
     String? iosSound;
@@ -168,7 +202,7 @@ class NotificationService {
         name = 'Silent';
         break;
       default:
-        final s = adhanById(pn.sound);
+        final s = eff;
         channel = 'adhan_${s.id}';
         name = 'Adhan - ${s.en}';
         iosSound = '${s.raw}.mp3';
@@ -177,18 +211,41 @@ class NotificationService {
     final sound = (channel == 'vibrate' || channel == 'silent')
         ? null
         : RawResourceAndroidNotificationSound(
-            channel == 'tone' || channel == 'reminder' ? 'rem_mishari' : adhanById(pn.sound).raw);
+            channel == 'tone' || channel == 'reminder' ? 'rem_mishari' : eff.raw);
     return NotificationDetails(
       android: AndroidNotificationDetails(channel, name,
           importance: Importance.max, priority: Priority.high, category: AndroidNotificationCategory.alarm,
           playSound: sound != null, sound: sound, enableVibration: channel != 'silent',
           audioAttributesUsage: isAdhan ? AudioAttributesUsage.alarm : AudioAttributesUsage.notification,
-          autoCancel: true, visibility: NotificationVisibility.public,
-          styleInformation: const DefaultStyleInformation(true, true)),
+          autoCancel: !isAdhan, visibility: NotificationVisibility.public,
+          actions: isAdhan
+              ? const [AndroidNotificationAction('stop_adhan', 'إيقاف الأذان', cancelNotification: true, showsUserInterface: false)]
+              : null,
+          styleInformation: big != null ? BigTextStyleInformation(big) : const DefaultStyleInformation(true, true)),
       iOS: DarwinNotificationDetails(
           presentAlert: true, presentSound: iosSound != null, sound: iosSound,
           interruptionLevel: InterruptionLevel.timeSensitive),
     );
+  }
+
+  static NotificationDetails _duaDetails(String body) => NotificationDetails(
+        android: AndroidNotificationDetails('dua', 'Du\'a after adhan',
+            importance: Importance.high, priority: Priority.high, playSound: false, enableVibration: false,
+            styleInformation: BigTextStyleInformation(body)),
+        iOS: const DarwinNotificationDetails(presentAlert: true, presentSound: false),
+      );
+
+  /// The du'a text comes from the verified Hisn al-Muslim dataset bundled in the app (chapter 15, item 15-4).
+  static Future<String> loadDuaText() async {
+    try {
+      final j = jsonDecode(await rootBundle.loadString('assets/adhkar/adhkar.json'));
+      for (final c in j['chapters']) {
+        for (final i in c['items']) {
+          if (i['id'] == '15-4') return i['text'] as String;
+        }
+      }
+    } catch (_) {}
+    return 'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ القَائِمَةِ، آتِ مُحَمَّدًا الوَسِيلَةَ وَالفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ';
   }
 
   static String _name(L l, int idx) => l.s(prayerNamesAr[idx], prayerNamesEn[idx]);
@@ -255,22 +312,35 @@ class NotificationService {
       final now = DateTime.now().toUtc();
       final today = PrayerService.todayCivil(s, now);
       var n = 0;
+      final duaText = await loadDuaText();
+      final iqamaFull = l.s('حان وقت الإقامة، قوموا إلى صلاتكم.\n$iqamaTextShort', 'It is time for the iqama.\n$iqamaTextShort');
       for (var d = 0; d < daysAhead; d++) {
         final day = PrayerService.forDate(s, today.add(Duration(days: d)));
         for (var k = 0; k < 5; k++) {
           final pn = s.notif[k];
           final idx = fiveIdx[k];
           final at = day.times.all[idx];
-          final base = (d * 5 + k) * 4;
+          final base = (d * 5 + k) * 5;
           final name = _name(l, idx);
           final timeStr = fmt12(day.wall(at), ar: l.ar);
           if (pn.adhan && at.isAfter(now)) {
             await _p.zonedSchedule(
-                id: base, scheduledDate: _tz(at), notificationDetails: _details(pn),
+                id: base, scheduledDate: _tz(at), notificationDetails: _details(pn, k: k),
                 androidScheduleMode: mode,
                 title: l.s('حان الآن موعد أذان $name', 'It is time for $name'),
                 body: '${s.cityName} - $timeStr', payload: 'prayer:$idx');
             n++;
+          }
+          if (pn.adhan && pn.mode == 'adhan' && s.dua) {
+            final dt = at.add(Duration(seconds: effectiveAdhan(k, pn.sound).secs + 3));
+            if (dt.isAfter(now)) {
+              await _p.zonedSchedule(
+                  id: base + 4, scheduledDate: _tz(dt), notificationDetails: _duaDetails(duaText),
+                  androidScheduleMode: mode,
+                  title: l.s('دعاء بعد الأذان', 'Du\'a after the adhan'),
+                  body: duaText, payload: 'dua');
+              n++;
+            }
           }
           if (pn.adhan && pn.before > 0) {
             final bt = at.subtract(Duration(minutes: pn.before));
@@ -287,10 +357,10 @@ class NotificationService {
             final qt = at.add(Duration(minutes: pn.iqama));
             if (qt.isAfter(now)) {
               await _p.zonedSchedule(
-                  id: base + 3, scheduledDate: _tz(qt), notificationDetails: _details(pn, reminder: true),
+                  id: base + 3, scheduledDate: _tz(qt), notificationDetails: _details(pn, reminder: true, big: iqamaFull),
                   androidScheduleMode: mode,
                   title: l.s('إقامة صلاة $name', 'Iqama: $name'),
-                  body: l.s('حان وقت إقامة الصلاة، قوموا إلى صلاتكم.', 'It is time for the iqama.'),
+                  body: iqamaFull,
                   payload: 'iqama:$idx');
               n++;
             }
@@ -321,13 +391,13 @@ class NotificationService {
   /// Lists what is actually pending in the OS scheduler (used by the self-check screen).
   static Future<List<PendingNotificationRequest>> pending() => _p.pendingNotificationRequests();
 
-  static Future<void> preview(AppSettings s, PrayerNotif pn) async {
+  static Future<void> preview(AppSettings s, PrayerNotif pn, {int k = 0}) async {
     if (!_ready) return;
     final l = L(s.lang);
     await _p.show(
         id: 90001, title: l.s('معاينة التنبيه', 'Notification preview'),
         body: l.s('هكذا سيظهر تنبيه الصلاة', 'This is how the prayer alert will look'),
-        notificationDetails: _details(pn));
+        notificationDetails: _details(pn, k: k));
   }
 
   static Future<void> showPersistent(AppSettings s) async {

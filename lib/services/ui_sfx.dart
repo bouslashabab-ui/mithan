@@ -15,6 +15,8 @@ class UISfx {
     try {
       final p = AudioPlayer();
       await p.setReleaseMode(ReleaseMode.stop);
+      // Never take audio focus: a button click must not interrupt the adhan or the Quran.
+      await p.setAudioContext(AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build());
       _p = p;
     } catch (_) {}
   }

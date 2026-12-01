@@ -65,6 +65,20 @@ for name, (item, exact, ss, t) in SAL.items():
         enc(pick(item, exact, False), dst, ss, t); print("ok", name)
     except Exception as e:
         print("FAILED", name, e); failed.append(name)
+# Regular (non-Fajr) Alafasy: the recording is a Fajr adhan. Cut out the two
+# "as-salatu khayrun minan-nawm" phrases (202.0 s to 237.0 s, inside the silences
+# on both sides, verified by speech-to-text) so it is correct for the other prayers.
+reg = f"{AUD}/adhan_alafasy_reg.mp3"
+if not (os.path.exists(reg) and os.path.getsize(reg) > 0):
+    try:
+        src = f"{SRC}/AthanAlafasyHighQuality.src"
+        if not os.path.exists(src): src = pick("AthanAlafasyHighQuality", None, True)
+        fc = "[0:a]atrim=0:202,asetpts=PTS-STARTPTS[a];[0:a]atrim=237,asetpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=0:a=1,loudnorm=I=-16:TP=-1.5:LRA=11[o]"
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-filter_complex", fc, "-map", "[o]",
+                        "-t", "340", "-ac", "1", "-ar", "44100", "-b:a", "64k", reg], check=True)
+        print("ok adhan_alafasy_reg")
+    except Exception as e:
+        print("FAILED adhan_alafasy_reg", e); failed.append("adhan_alafasy_reg")
 if failed:
     print("FAILED SOURCES:", ",".join(failed)); raise SystemExit(7)
 PY

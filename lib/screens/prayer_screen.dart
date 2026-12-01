@@ -10,6 +10,7 @@ import '../services/hijri_util.dart';
 import '../services/notification_service.dart';
 import '../services/prayer_service.dart';
 import '../widgets/common.dart';
+import 'iqama_screen.dart';
 import 'qibla_screen.dart';
 
 class PrayerScreen extends ConsumerStatefulWidget {
@@ -88,6 +89,10 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
           _info(l.s('المنطقة الزمنية', 'Time zone'), s.tzName.isEmpty ? l.s('الجهاز', 'Device') : s.tzName, t),
         ])),
         const SizedBox(height: 12),
+        OutlinedButton.icon(
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const IqamaDuaScreen())),
+            icon: const Icon(Icons.record_voice_over_outlined), label: Text(l.s('الإقامة والدعاء بعد الأذان', 'Iqama and du\'a after adhan'))),
+        const SizedBox(height: 10),
         Row(children: [
           Expanded(child: OutlinedButton.icon(
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QiblaScreen())),
@@ -173,13 +178,13 @@ class _PrayerNotifScreenState extends ConsumerState<PrayerNotifScreen> {
           SectionTitle(l.s('صوت الأذان', 'Adhan voice')),
           MCard(
             onTap: () async {
-              final id = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => AdhanLibraryScreen(pick: pn.sound)));
+              final id = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => AdhanLibraryScreen(pick: effectiveAdhan(idx, pn.sound).id, prayer: idx)));
               if (id != null) _set((p) => p.copyWith(sound: id));
             },
             child: Row(children: [
               const Icon(Icons.library_music),
               const SizedBox(width: 12),
-              Expanded(child: Text(l.s(adhanById(pn.sound).ar, adhanById(pn.sound).en))),
+              Expanded(child: Text(l.s(effectiveAdhan(idx, pn.sound).ar, effectiveAdhan(idx, pn.sound).en))),
               const Icon(Icons.chevron_right),
             ]),
           ),
@@ -191,13 +196,18 @@ class _PrayerNotifScreenState extends ConsumerState<PrayerNotifScreen> {
                 label: Text(m == 0 ? l.s('بدون', 'Off') : l.s('$m دقيقة', '$m min')),
                 selected: pn.before == m, onSelected: (_) => _set((p) => p.copyWith(before: m))),
         ])),
-        SectionTitle(l.s('الإقامة بعد الأذان', 'Iqama after adhan')),
-        MCard(child: Wrap(spacing: 8, children: [
-          for (final m in [0, 3, 5, 10, 15, 20])
-            ChoiceChip(
-                label: Text(m == 0 ? l.s('بدون', 'Off') : l.s('$m دقيقة', '$m min')),
-                selected: pn.iqama == m, onSelected: (_) => _set((p) => p.copyWith(iqama: m))),
-        ])),
+        SectionTitle(l.s('الإقامة والدعاء بعد الأذان', 'Iqama and du\'a after adhan')),
+        MCard(
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const IqamaDuaScreen())),
+          child: Row(children: [
+            const Icon(Icons.record_voice_over_outlined),
+            const SizedBox(width: 12),
+            Expanded(child: Text(pn.iqama == 0
+                ? l.s('الإقامة: بدون - الدعاء: ${s.dua ? 'مفعّل' : 'متوقف'}', 'Iqama: off')
+                : l.s('الإقامة بعد ${pn.iqama} دقيقة - الدعاء: ${s.dua ? 'مفعّل' : 'متوقف'}', 'Iqama ${pn.iqama} min after'))),
+            const Icon(Icons.chevron_right),
+          ]),
+        ),
         SectionTitle(l.s('تذكير بعد الأذان', 'Reminder after adhan')),
         MCard(child: Wrap(spacing: 8, children: [
           for (final m in [0, 10, 15, 20])
@@ -209,7 +219,7 @@ class _PrayerNotifScreenState extends ConsumerState<PrayerNotifScreen> {
         FilledButton.icon(
           onPressed: () async {
             await NotificationService.requestPermission();
-            await NotificationService.preview(s, pn);
+            await NotificationService.preview(s, pn, k: idx);
           },
           icon: const Icon(Icons.play_arrow),
           label: Text(l.s('جرّب التنبيه الآن', 'Preview alert now')),
@@ -222,7 +232,8 @@ class _PrayerNotifScreenState extends ConsumerState<PrayerNotifScreen> {
 /// Adhan library: preview every bundled voice offline; optionally returns a pick.
 class AdhanLibraryScreen extends ConsumerStatefulWidget {
   final String? pick;
-  const AdhanLibraryScreen({super.key, this.pick});
+  final int? prayer; // 0 = Fajr ... 4 = Isha: list only the voices that fit this prayer
+  const AdhanLibraryScreen({super.key, this.pick, this.prayer});
   @override
   ConsumerState<AdhanLibraryScreen> createState() => _AdhanLibraryScreenState();
 }
@@ -282,7 +293,16 @@ class _AdhanLibraryScreenState extends ConsumerState<AdhanLibraryScreen> {
           })),
         ])),
         const SizedBox(height: 8),
-        for (final a in adhanSounds)
+        if (widget.prayer != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+                widget.prayer == 0
+                    ? l.s('أصوات الفجر فقط (فيها "الصلاة خير من النوم")', 'Fajr voices only (with "prayer is better than sleep")')
+                    : l.s('أصوات هذه الصلاة (بدون "الصلاة خير من النوم" لأنها للفجر فقط)', 'Voices for this prayer (no Fajr phrase)'),
+                style: TextStyle(fontSize: 12, color: t.text2)),
+          ),
+        for (final a in (widget.prayer == null ? adhanSounds : adhanVoicesFor(widget.prayer!)))
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: MCard(
