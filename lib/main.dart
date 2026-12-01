@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -91,8 +92,9 @@ class _MithanAppState extends ConsumerState<MithanApp> with WidgetsBindingObserv
         locale: Locale(s.lang == 'ur' ? 'ur' : s.lang),
         supportedLocales: const [Locale('ar'), Locale('en'), Locale('fr'), Locale('tr'), Locale('ur'), Locale('id')],
         localizationsDelegates: const [
-          DefaultMaterialLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
         ],
         builder: (c, child) => Directionality(
           textDirection: l.rtl ? TextDirection.rtl : TextDirection.ltr,
