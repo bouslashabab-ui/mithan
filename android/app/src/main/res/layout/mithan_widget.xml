@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp"
+    android:background="@drawable/widget_bg">
+    <TextView android:id="@+id/w_city" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#A8B2C2" android:textSize="11sp" android:gravity="center"/>
+    <TextView android:id="@+id/w_next_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" android:gravity="center"/>
+    <TextView android:id="@+id/w_next_time" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#D9B66F" android:textSize="20sp" android:gravity="center"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginTop="8dp">
+        <TextView android:id="@+id/w_t0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F5F3ED" android:textSize="10sp" android:gravity="center"/>
+        <TextView android:id="@+id/w_t2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F5F3ED" android:textSize="10sp" android:gravity="center"/>
+        <TextView android:id="@+id/w_t3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F5F3ED" android:textSize="10sp" android:gravity="center"/>
+        <TextView android:id="@+id/w_t4" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F5F3ED" android:textSize="10sp" android:gravity="center"/>
+        <TextView android:id="@+id/w_t5" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F5F3ED" android:textSize="10sp" android:gravity="center"/>
+    </LinearLayout>
+</LinearLayout>

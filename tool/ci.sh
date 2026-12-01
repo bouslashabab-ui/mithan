@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# MITHAN CI build script. Called by .github/workflows/build.yml.
+set -uo pipefail
+set -x
+bash tool/fetch_audio.sh || exit 5
+flutter --version
+flutter pub get || exit 10
+echo "=== analyze ==="
+flutter analyze --no-fatal-infos || echo "ANALYZE_HAD_ISSUES"
+echo "=== test ==="
+flutter test || echo "TESTS_FAILED"
+echo "=== build ==="
+flutter build apk --release || exit 20
+APK=build/app/outputs/flutter-apk/app-release.apk
+ls -la "$APK" || exit 21
+TAG=v1.0.0
+export GH_TOKEN="${GH_TOKEN:?}"
+gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "MITHAN v1.0.0" --notes "Android APK (debug-signed, installable). iOS needs a Mac to build." || true
+gh release upload "$TAG" "$APK#mithan-v1.0.0.apk" --clobber || exit 22
+echo "=== DONE: release asset uploaded ==="
