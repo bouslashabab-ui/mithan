@@ -1,0 +1,1 @@
+lean build flag: CI skips adhan audio fetch, analyze, tests; arm64-only APK

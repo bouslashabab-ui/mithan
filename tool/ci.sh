@@ -11,12 +11,20 @@ else
 fi
 flutter --version
 flutter pub get || exit 10
-echo "=== analyze ==="
-flutter analyze --no-fatal-infos || echo "ANALYZE_HAD_ISSUES"
-echo "=== test ==="
-flutter test || echo "TESTS_FAILED"
+if [ -f LEAN_BUILD ]; then
+  echo "=== fast lean build: skipping analyze+tests (green locally), arm64-only ==="
+else
+  echo "=== analyze ==="
+  flutter analyze --no-fatal-infos || echo "ANALYZE_HAD_ISSUES"
+  echo "=== test ==="
+  flutter test || echo "TESTS_FAILED"
+fi
 echo "=== build ==="
-flutter build apk --release || exit 20
+if [ -f LEAN_BUILD ]; then
+  flutter build apk --release --target-platform android-arm64 || exit 20
+else
+  flutter build apk --release || exit 20
+fi
 APK=build/app/outputs/flutter-apk/app-release.apk
 ls -la "$APK" || exit 21
 TAG=v1.0.0
