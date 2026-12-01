@@ -224,6 +224,16 @@ class _AdhanLibraryScreenState extends ConsumerState<AdhanLibraryScreen> {
   AudioPlayer get _p => AppAudio.player;
   String? playing;
 
+  @override
+  void dispose() {
+    _p.stop();
+    super.dispose();
+  }
+
+  Future<void> _pick(String id) async {
+    await _p.stop();
+    if (mounted) Navigator.pop(context, id);
+  }
 
 
   Future<void> _toggle(AdhanSound a) async {
@@ -233,11 +243,13 @@ class _AdhanLibraryScreenState extends ConsumerState<AdhanLibraryScreen> {
       return;
     }
     try {
+      await _p.stop();
+      if (mounted) setState(() => playing = null);
       await _p.setAudioSource(await assetFileSource(a.asset));
       await _p.setVolume(ref.read(settingsProvider).volume);
       setState(() => playing = a.id);
       await _p.play();
-      if (mounted) setState(() => playing = null);
+      if (mounted && playing == a.id) setState(() => playing = null);
     } catch (e) {
       if (mounted) {
         setState(() => playing = null);
@@ -276,7 +288,7 @@ class _AdhanLibraryScreenState extends ConsumerState<AdhanLibraryScreen> {
                 title: Text(l.s(a.ar, a.en), style: const TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: Text(a.credit, style: TextStyle(fontSize: 11, color: t.text2)),
                 trailing: widget.pick != null
-                    ? (widget.pick == a.id ? Icon(Icons.check_circle, color: t.gold) : TextButton(onPressed: () => Navigator.pop(context, a.id), child: Text(l.s('اختيار', 'Use'))))
+                    ? (widget.pick == a.id ? Icon(Icons.check_circle, color: t.gold) : TextButton(onPressed: () => _pick(a.id), child: Text(l.s('اختيار', 'Use'))))
                     : null,
               ),
             ),
