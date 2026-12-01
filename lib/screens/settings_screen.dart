@@ -17,6 +17,7 @@ import '../services/notification_service.dart';
 import '../services/prayer_service.dart';
 import '../widgets/common.dart';
 import 'prayer_screen.dart';
+import '../prayer/auto_setup.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -48,8 +49,9 @@ class SettingsScreen extends ConsumerWidget {
             if (!context.mounted) return;
             if (r.result == GpsResult.ok) {
               await n.update((x) => x.copyWith(cityId: 'gps', cityName: l.s('موقعي الحالي', 'My location'), lat: r.lat, lng: r.lng, tzName: r.tz));
+              final note = await applyAutoSetup(ref, l);
               await _resched(ref);
-              if (context.mounted) toast(context, l.s('تم تحديث الموقع', 'Location updated'));
+              if (context.mounted) toast(context, note ?? l.s('تم تحديث الموقع', 'Location updated'));
             } else {
               final msg = {
                 GpsResult.serviceOff: l.s('خدمة الموقع مغلقة', 'Location service is off'),
@@ -64,16 +66,27 @@ class SettingsScreen extends ConsumerWidget {
         ])),
         SectionTitle(l.s('حساب المواقيت', 'Calculation')),
         MCard(child: Column(children: [
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero, activeColor: t.gold,
+            title: Text(l.s('الضبط التلقائي حسب موقعي', 'Auto setup by my location')),
+            subtitle: Text(autoSetupFor(s.cityId, s.lat, s.lng).let((a) => l.s(a.reasonAr, a.reasonEn))),
+            value: s.autoSetup,
+            onChanged: (v) async {
+              await n.update((x) => x.copyWith(autoSetup: v));
+              if (v) await applyAutoSetup(ref, l);
+              await _resched(ref);
+            },
+          ),
           ListTile(contentPadding: EdgeInsets.zero, title: Text(l.s('طريقة الحساب', 'Method')), subtitle: Text(methodLabel(s.method, l)), trailing: const Icon(Icons.chevron_right), onTap: () async {
             final id = await showDialog<String>(context: context, builder: (c) => SimpleDialog(title: Text(l.s('طريقة الحساب', 'Method')), children: [
               for (final m in calcMethods) SimpleDialogOption(onPressed: () => Navigator.pop(c, m.id), child: Text(l.s(m.nameAr, m.nameEn))),
             ]));
-            if (id != null) { await n.update((x) => x.copyWith(method: id)); await _resched(ref); }
+            if (id != null) { await n.update((x) => x.copyWith(method: id, autoSetup: false)); await _resched(ref); }
           }),
-          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.s('العصر بالمذهب الحنفي', 'Hanafi Asr')), value: s.hanafi, onChanged: (v) async { await n.update((x) => x.copyWith(hanafi: v)); await _resched(ref); }),
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.s('العصر بالمذهب الحنفي', 'Hanafi Asr')), value: s.hanafi, onChanged: (v) async { await n.update((x) => x.copyWith(hanafi: v, autoSetup: false)); await _resched(ref); }),
           ListTile(contentPadding: EdgeInsets.zero, title: Text(l.s('الخطوط العليا', 'High latitudes')), subtitle: Text(l.s(['بدون', 'منتصف الليل', 'سبع الليل', 'حسب الزاوية'][s.highLat], ['None', 'Middle of the night', 'One seventh', 'Angle based'][s.highLat])), onTap: () async {
             final i = await showDialog<int>(context: context, builder: (c) => SimpleDialog(children: [for (var i = 0; i < 4; i++) SimpleDialogOption(onPressed: () => Navigator.pop(c, i), child: Text(l.s(['بدون', 'منتصف الليل', 'سبع الليل', 'حسب الزاوية'][i], ['None', 'Middle of the night', 'One seventh', 'Angle based'][i])))]));
-            if (i != null) { await n.update((x) => x.copyWith(highLat: i)); await _resched(ref); }
+            if (i != null) { await n.update((x) => x.copyWith(highLat: i, autoSetup: false)); await _resched(ref); }
           }),
           ExpansionTile(tilePadding: EdgeInsets.zero, title: Text(l.s('تعديل يدوي بالدقائق', 'Manual adjustment (minutes)')), children: [
             for (var i = 0; i < 6; i++) Row(children: [
@@ -167,7 +180,9 @@ class SettingsScreen extends ConsumerWidget {
     final c = await showModalBottomSheet<City>(context: context, isScrollControlled: true, builder: (b) => _CityPicker(l: l));
     if (c != null) {
       await ref.read(settingsProvider.notifier).update((x) => x.copyWith(cityId: c.id, cityName: l.ar ? c.ar : c.en, lat: c.lat, lng: c.lng, tzName: c.tz));
+      final note = await applyAutoSetup(ref, l);
       await _resched(ref);
+      if (context.mounted && note != null) toast(context, note);
     }
   }
 }
@@ -199,4 +214,19 @@ class _CityPickerState extends State<_CityPicker> {
       ])),
     ));
   }
+}
+
+
+extension _Let<T> on T {
+  R let<R>(R Function(T) f) => f(this);
+}
+
+/// Applies the rule-based setup for the current place when auto setup is on.
+/// Returns a short Arabic/English note describing what was chosen (null if nothing changed).
+Future<String?> applyAutoSetup(WidgetRef ref, L l) async {
+  final s = ref.read(settingsProvider);
+  if (!s.autoSetup) return null;
+  final a = autoSetupFor(s.cityId, s.lat, s.lng);
+  await ref.read(settingsProvider.notifier).update((x) => x.copyWith(method: a.method, hanafi: a.hanafi, highLat: a.highLat, autoDone: true));
+  return l.s('ضبطنا لك: ${a.reasonAr}', 'Set for you: ${a.reasonEn}');
 }

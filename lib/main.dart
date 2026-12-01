@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/l10n.dart';
 import 'core/settings.dart';
 import 'core/theme.dart';
+import 'prayer/auto_setup.dart';
 import 'screens/memorial_screen.dart';
 import 'screens/shell.dart';
 import 'screens/splash.dart';
@@ -46,6 +47,40 @@ class _MithanAppState extends ConsumerState<MithanApp> with WidgetsBindingObserv
     NotificationService.afterReschedule = () => ReminderService.schedule(ref.read(settingsProvider), ref.read(reminderProvider));
     WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
     _scheduleUpdateCheck();
+    _scheduleAutoSetup();
+  }
+
+  /// First run: suggest the right calculation method for the saved place (Arabic card, one tap to keep or change).
+  void _scheduleAutoSetup() {
+    Future(() async {
+      for (var i = 0; i < 60 && mounted; i++) {
+        if (!_splash && !_memorial && navKey.currentContext != null) {
+          final s = ref.read(settingsProvider);
+          if (s.autoDone) return;
+          final ctx = navKey.currentContext!;
+          final l = L(s.lang);
+          final a = autoSetupFor(s.cityId, s.lat, s.lng);
+          final ok = await showDialog<bool>(
+              context: ctx,
+              builder: (c) => AlertDialog(
+                    title: Text(l.s('ضبط المواقيت تلقائيًا', 'Set up prayer times automatically')),
+                    content: Text(l.s('موقعك: ${s.cityName}\n${a.reasonAr}\n\nيمكنك تغيير أي إعداد بعد ذلك من الإعدادات.', 'Your place: ${s.cityName}\n${a.reasonEn}\n\nYou can change any setting later in Settings.')),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.s('اتركها كما هي', 'Keep as is'))),
+                      FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.s('تطبيق', 'Apply'))),
+                    ],
+                  ));
+          if (ok == true) {
+            await ref.read(settingsProvider.notifier).update((x) => x.copyWith(method: a.method, hanafi: a.hanafi, highLat: a.highLat, autoSetup: true, autoDone: true));
+            await _refresh();
+          } else {
+            await ref.read(settingsProvider.notifier).update((x) => x.copyWith(autoSetup: false, autoDone: true));
+          }
+          return;
+        }
+        await Future.delayed(const Duration(seconds: 2));
+      }
+    });
   }
 
   bool _updateShown = false;
