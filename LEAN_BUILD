@@ -1,1 +1,0 @@
-lean build flag: CI skips adhan audio fetch while this file exists

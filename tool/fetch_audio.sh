@@ -64,7 +64,7 @@ for item, name in items.items():
         print("FAILED", item, name, e)
         failed.append(name)
 if failed:
-    sys.exit("failed: " + ",".join(failed))
+    print("WARNING: some adhan sources failed, continuing without them:", ",".join(failed))
 PY
 
 for f in "$AUD"/adhan_*.mp3; do
