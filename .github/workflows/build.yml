@@ -21,6 +21,8 @@ jobs:
       - run: bash tool/ci.sh
         env:
           GH_TOKEN: ${{ github.token }}
+          SADAQA_KEYSTORE_B64: ${{ secrets.SADAQA_KEYSTORE_B64 }}
+          SADAQA_KEYSTORE_PASS: ${{ secrets.SADAQA_KEYSTORE_PASS }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
