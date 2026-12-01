@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/royal.dart';
 import 'package:flutter/services.dart';
 import '../services/ui_sfx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,10 +75,10 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> {
               if (target > 0 && count % target == 0 && s.haptics) HapticFeedback.heavyImpact();
             },
             child: SizedBox(width: 240, height: 240, child: Stack(alignment: Alignment.center, children: [
-              SizedBox(width: 240, height: 240, child: CircularProgressIndicator(value: target == 0 ? 0 : (count > 0 && count % target == 0 ? 1 : prog), strokeWidth: 10, color: t.gold, backgroundColor: t.card)),
-              Container(width: 200, height: 200, decoration: BoxDecoration(shape: BoxShape.circle, color: t.card, boxShadow: t.shadow)),
+              CustomPaint(size: const Size(240, 240), painter: GoldRing(target == 0 ? 0 : (count > 0 && count % target == 0 ? 1 : prog), [t.gold2, t.gold, const Color(0xFFFFE9B0), t.gold2], Colors.white12, stroke: 10)),
+              Container(width: 196, height: 196, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: t.gold.withValues(alpha: .3)), gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1B2F50), Color(0xFF101C31)]), boxShadow: t.shadow)),
               Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(n(count), style: TextStyle(fontSize: 64, fontWeight: FontWeight.w800, color: t.gold)),
+                Text(n(count), style: TextStyle(fontSize: 64, fontWeight: FontWeight.w600, color: t.gold, height: 1.1)),
                 if (target > 0) Text('/ ${n(target)}', style: TextStyle(color: t.text2)),
               ]),
             ])),

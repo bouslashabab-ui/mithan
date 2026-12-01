@@ -76,9 +76,9 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
         ]),
         SectionTitle(l.s('ساعات التذكير', 'Active hours')),
         MCard(child: Column(children: [
-          Row(children: [Expanded(child: Text(l.s('من', 'From'))), Text('${num(c.fromHour)}:00', style: TextStyle(color: t.gold, fontWeight: FontWeight.w800))]),
+          Row(children: [Expanded(child: Text(l.s('من', 'From'))), Text('\u200E${num(c.fromHour)}:00', style: TextStyle(color: t.gold, fontWeight: FontWeight.w800))]),
           Slider(min: 0, max: 23, divisions: 23, value: c.fromHour.toDouble(), onChanged: (v) => n.update((x) => x.copyWith(fromHour: v.round()))),
-          Row(children: [Expanded(child: Text(l.s('إلى', 'To'))), Text('${num(c.toHour)}:00', style: TextStyle(color: t.gold, fontWeight: FontWeight.w800))]),
+          Row(children: [Expanded(child: Text(l.s('إلى', 'To'))), Text('\u200E${num(c.toHour)}:00', style: TextStyle(color: t.gold, fontWeight: FontWeight.w800))]),
           Slider(min: 0, max: 23, divisions: 23, value: c.toHour.toDouble(), onChanged: (v) => n.update((x) => x.copyWith(toHour: v.round()))),
         ])),
         SectionTitle(l.s('صوت التنبيه', 'Reminder sound')),

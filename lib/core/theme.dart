@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/royal.dart';
 
 /// Design tokens for the three MITHAN themes.
 class MTheme {
@@ -24,6 +25,14 @@ class MTheme {
     this.danger = const Color(0xFFD96B70),
   });
 
+  /// Royal night gold: the current default design (picked by the user).
+  static const royal = MTheme(
+    id: 'royal', nameAr: 'ذهب ملكي', nameEn: 'Royal Gold',
+    brightness: Brightness.dark,
+    bg: Color(0xFF0A1220), bg2: Color(0xFF0F1B2F), card: Color(0xFF14233B),
+    gold: Color(0xFFE0BD72), gold2: Color(0xFF9E7B38),
+    text: Colors.white, text2: Color(0xFF9AA7BC), accent: Color(0xFF2FA37A),
+  );
   static const midnight = MTheme(
     id: 'midnight', nameAr: 'ذهب منتصف الليل', nameEn: 'Midnight Gold',
     brightness: Brightness.dark,
@@ -45,11 +54,12 @@ class MTheme {
     gold: Color(0xFFE2C27D), gold2: Color(0xFFB99450),
     text: Color(0xFFF3F1E8), text2: Color(0xFF9DBBB0), accent: Color(0xFF2FA37A),
   );
-  static const all = [midnight, light, emerald];
-  static MTheme byId(String id) => all.firstWhere((t) => t.id == id, orElse: () => midnight);
+  static const all = [royal, midnight, light, emerald];
+  static MTheme byId(String id) => all.firstWhere((t) => t.id == id, orElse: () => royal);
 
+  bool get isRoyal => id == 'royal';
   bool get dark => brightness == Brightness.dark;
-  Color get onGold => dark ? const Color(0xFF0B1424) : Colors.white;
+  Color get onGold => dark ? const Color(0xFF0A1220) : Colors.white;
   List<BoxShadow> get shadow => [
         BoxShadow(
             color: Colors.black.withValues(alpha: dark ? 0.35 : 0.08),
@@ -66,7 +76,14 @@ class MTheme {
     );
     return base.copyWith(
       colorScheme: scheme,
-      scaffoldBackgroundColor: bg,
+      scaffoldBackgroundColor: isRoyal ? Colors.transparent : bg,
+      pageTransitionsTheme: isRoyal
+          ? const PageTransitionsTheme(builders: {
+              TargetPlatform.android: RoyalTransitions(),
+              TargetPlatform.iOS: RoyalTransitions(),
+              TargetPlatform.linux: RoyalTransitions(),
+            })
+          : null,
       canvasColor: bg,
       textTheme: base.textTheme.apply(fontFamily: 'Cairo', bodyColor: text, displayColor: text),
       primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'Cairo'),
@@ -88,12 +105,13 @@ class MTheme {
           backgroundColor: card, contentTextStyle: TextStyle(fontFamily: 'Cairo', color: text),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-      dialogTheme: DialogThemeData(backgroundColor: card,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
+      dialogTheme: DialogThemeData(backgroundColor: isRoyal ? const Color(0xFF14233B) : card,
+          titleTextStyle: isRoyal ? TextStyle(fontFamily: 'Amiri', fontSize: 25, fontWeight: FontWeight.w700, color: gold) : null,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28), side: BorderSide(color: isRoyal ? gold.withValues(alpha: .35) : Colors.transparent))),
       bottomSheetTheme: BottomSheetThemeData(backgroundColor: bg2,
           shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28)))),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: bg2, indicatorColor: gold.withValues(alpha: 0.18), height: 68,
+        backgroundColor: bg2, indicatorColor: isRoyal ? Colors.white.withValues(alpha: 0.09) : gold.withValues(alpha: 0.18), height: 68, surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
             fontFamily: 'Cairo', fontSize: 12, fontWeight: FontWeight.w600,
             color: s.contains(WidgetState.selected) ? gold : text2)),

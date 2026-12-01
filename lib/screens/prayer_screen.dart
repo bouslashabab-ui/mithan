@@ -34,40 +34,53 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
     final h = toHijri(civil, offset: s.hijriOffset);
     String num(String x) => l.ar ? toArabicDigits(x) : x;
     final m = methodLabel(s.method, l);
+    const dim = Color(0xFF9AA7BC);
     return Scaffold(
-      appBar: AppBar(title: Text(l.s('أوقات الصلاة', 'Prayer times'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
+      appBar: AppBar(title: Text(l.s('أوقات الصلاة', 'Prayer times'), style: TextStyle(fontFamily: l.ar ? 'Amiri' : 'Cairo', fontSize: 24, color: t.gold, fontWeight: FontWeight.w700))),
+      body: ListView(padding: const EdgeInsets.fromLTRB(18, 0, 18, 24), children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           IconButton(onPressed: () => setState(() => dayShift--), icon: Icon(l.rtl ? Icons.chevron_right : Icons.chevron_left)),
           Column(children: [
             Text('${l.s(weekdaysAr[civil.weekday - 1], weekdaysEn[civil.weekday - 1])} ${num('${civil.day}/${civil.month}/${civil.year}')}',
                 style: const TextStyle(fontWeight: FontWeight.w800)),
-            Text('${num('${h.day}')} ${l.s(hijriMonthsAr[h.month - 1], hijriMonthsEn[h.month - 1])} ${num('${h.year}')}', style: TextStyle(color: t.text2, fontSize: 12)),
+            Text('${num('${h.day}')} ${l.s(hijriMonthsAr[h.month - 1], hijriMonthsEn[h.month - 1])} ${num('${h.year}')}', style: const TextStyle(color: dim, fontSize: 12)),
           ]),
           IconButton(onPressed: () => setState(() => dayShift++), icon: Icon(l.rtl ? Icons.chevron_left : Icons.chevron_right)),
         ]),
         if (dayShift != 0) TextButton(onPressed: () => setState(() => dayShift = 0), child: Text(l.s('اليوم', 'Today'))),
-        MCard(
-          child: Column(children: [
-            for (var i = 0; i < 6; i++)
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        const SizedBox(height: 6),
+        for (var i = 0; i < 6; i++)
+          Builder(builder: (_) {
+            final isNext = dayShift == 0 && next.index == i;
+            return GestureDetector(
+              onTap: i == 1 ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => PrayerNotifScreen(initial: fiveIdx.indexOf(i)))),
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
-                    border: i < 5 ? Border(bottom: BorderSide(color: t.text2.withValues(alpha: 0.12))) : null,
-                    color: dayShift == 0 && next.index == i ? t.gold.withValues(alpha: 0.12) : null),
+                  borderRadius: BorderRadius.circular(24),
+                  color: isNext ? null : t.card,
+                  gradient: isNext ? const LinearGradient(colors: [Color(0xFF3A3220), Color(0xFF1C2A44)]) : null,
+                  border: Border.all(color: isNext ? t.gold.withValues(alpha: .7) : t.gold.withValues(alpha: .12)),
+                ),
                 child: Row(children: [
-                  SizedBox(width: 90, child: Text(l.s(prayerNamesAr[i], prayerNamesEn[i]), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
-                  Expanded(child: Text(fmt12(day.wall(day.times.all[i]), ar: l.ar), style: TextStyle(fontSize: 18, color: t.gold, fontWeight: FontWeight.w800))),
-                  if (i != 1)
-                    IconButton(
-                      icon: Icon(_icon(s.notif[fiveIdx.indexOf(i)]), color: t.text2),
-                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PrayerNotifScreen(initial: fiveIdx.indexOf(i)))),
-                    ),
+                  Container(width: 42, height: 42,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: t.gold.withValues(alpha: isNext ? .25 : .1)),
+                      child: Icon(i == 1 ? Icons.wb_twilight : Icons.mosque_outlined, color: t.gold, size: 22)),
+                  const SizedBox(width: 12),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(l.s(prayerNamesAr[i], prayerNamesEn[i]),
+                        style: TextStyle(fontFamily: l.ar ? 'Amiri' : 'Cairo', fontSize: 22, fontWeight: FontWeight.w700, color: isNext ? t.gold : Colors.white)),
+                    if (isNext) Text(l.s('القادمة', 'Next'), style: const TextStyle(fontSize: 11, color: Color(0xFFB8C2D3))),
+                  ])),
+                  Text(fmt12(day.wall(day.times.all[i]), ar: l.ar), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: isNext ? t.gold : Colors.white)),
+                  const SizedBox(width: 10),
+                  if (i != 1) Icon(_icon(s.notif[fiveIdx.indexOf(i)]), color: t.gold, size: 22) else const SizedBox(width: 22),
                 ]),
               ),
-          ]),
-        ),
-        const SizedBox(height: 12),
+            );
+          }),
+        const SizedBox(height: 4),
         MCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _info(l.s('الموقع', 'Location'), s.cityName, t),
           _info(l.s('طريقة الحساب', 'Method'), m, t),

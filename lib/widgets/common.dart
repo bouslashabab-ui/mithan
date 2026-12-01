@@ -7,7 +7,7 @@ MTheme mt(BuildContext c) {
   for (final t in MTheme.all) {
     if (t.gold == p) return t;
   }
-  return MTheme.midnight;
+  return MTheme.royal;
 }
 
 class MCard extends StatelessWidget {
@@ -22,12 +22,15 @@ class MCard extends StatelessWidget {
     final t = mt(context);
     return Container(
       decoration: BoxDecoration(
-          color: gradient == null ? (color ?? t.card) : null, gradient: gradient,
-          borderRadius: BorderRadius.circular(22), boxShadow: t.shadow,
-          border: Border.all(color: t.gold.withValues(alpha: 0.10))),
+          color: gradient == null && !(t.isRoyal && color == null) ? (color ?? t.card) : null,
+          gradient: gradient ?? (t.isRoyal && color == null
+              ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF182B47), Color(0xFF111E34)])
+              : null),
+          borderRadius: BorderRadius.circular(t.isRoyal ? 26 : 22), boxShadow: t.shadow,
+          border: Border.all(color: t.gold.withValues(alpha: t.isRoyal ? 0.2 : 0.10))),
       child: Material(
         color: Colors.transparent,
-        child: InkWell(borderRadius: BorderRadius.circular(22), onTap: onTap, child: Padding(padding: padding, child: child)),
+        child: InkWell(borderRadius: BorderRadius.circular(t.isRoyal ? 26 : 22), onTap: onTap, child: Padding(padding: padding, child: child)),
       ),
     );
   }

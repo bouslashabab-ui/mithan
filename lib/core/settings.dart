@@ -19,7 +19,7 @@ class PrayerNotif {
 }
 
 class AppSettings {
-  final String lang, theme; // theme: midnight|light|emerald
+  final String lang, theme; // theme: royal|midnight|light|emerald
   final String themeMode; // dark|light|auto (auto = follow system, picks light/midnight)
   final String cityId; // from city db, or 'gps'
   final String cityName;
@@ -44,7 +44,7 @@ class AppSettings {
   final String adhkarLangTranslit;
 
   const AppSettings({
-    this.lang = 'ar', this.theme = 'midnight', this.themeMode = 'dark',
+    this.lang = 'ar', this.theme = 'royal', this.themeMode = 'dark',
     this.cityId = 'cairo', this.cityName = 'القاهرة', this.lat = 30.0444, this.lng = 31.2357,
     this.tzName = 'Africa/Cairo', this.method = 'egypt', this.hanafi = false, this.highLat = 1,
     this.offsets = const [0, 0, 0, 0, 0, 0], this.hijriOffset = 0,

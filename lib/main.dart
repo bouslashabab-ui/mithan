@@ -102,9 +102,9 @@ class _MithanAppState extends ConsumerState<MithanApp> with WidgetsBindingObserv
     if (s.themeMode == 'light') tid = 'light';
     if (s.themeMode == 'auto') {
       final b = View.of(context).platformDispatcher.platformBrightness;
-      tid = b == Brightness.light ? 'light' : (s.theme == 'light' ? 'midnight' : s.theme);
+      tid = b == Brightness.light ? 'light' : (s.theme == 'light' ? 'royal' : s.theme);
     }
-    if (s.themeMode == 'dark' && tid == 'light') tid = 'midnight';
+    if (s.themeMode == 'dark' && tid == 'light') tid = 'royal';
     final t = MTheme.byId(tid);
     return LScope(
       l: l,

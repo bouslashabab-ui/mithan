@@ -1,6 +1,9 @@
 // Demo entrypoint for rendered screenshots (flutter build web).
 // Driven by URL query params: ?theme=midnight|light&tab=0..4&screen=qibla|tasbih|...
 import 'package:flutter/material.dart';
+import 'screens/more_screen.dart';
+import 'widgets/update_dialog.dart';
+import 'services/update_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -41,7 +44,7 @@ Future<void> main() async {
   SharedPreferences.setMockInitialValues({});
   prefsInstance = await SharedPreferences.getInstance();
   final q = Uri.base.queryParameters;
-  final theme = q['theme'] ?? 'midnight';
+  final theme = q['theme'] ?? 'royal';
   final tab = int.tryParse(q['tab'] ?? '0') ?? 0;
   final screen = q['screen'] ?? '';
   final s = AppSettings(
@@ -68,7 +71,7 @@ class DemoApp extends ConsumerWidget {
     final l = L(s.lang);
     var tid = s.theme;
     if (s.themeMode == 'light') tid = 'light';
-    if (s.themeMode == 'dark' && tid == 'light') tid = 'midnight';
+    if (s.themeMode == 'dark' && tid == 'light') tid = 'royal';
     final t = MTheme.byId(tid);
     final pages = <String, Widget>{
       'qibla': const QiblaScreen(),
@@ -82,6 +85,8 @@ class DemoApp extends ConsumerWidget {
       'reader': const ReaderScreen(surah: 1),
       'adhkarhome': const AdhkarHome(),
       'memorial': MemorialScreen(onDone: () {}),
+      'more': const MoreScreen(),
+      'update': const _UpdateDemo(),
     };
     return LScope(
       l: l,
@@ -104,4 +109,23 @@ class DemoApp extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _UpdateDemo extends StatefulWidget {
+  const _UpdateDemo();
+  @override
+  State<_UpdateDemo> createState() => _UpdateDemoState();
+}
+
+class _UpdateDemoState extends State<_UpdateDemo> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => showUpdateDialog(
+        context,
+        const UpdateInfo(7, '1.2.0', 'https://example.com/a.apk', 1000, '', 'واجهة ذهب ملكي الجديدة\nأذان بأصوات المؤذنين\nتحسينات في الأداء')));
+  }
+
+  @override
+  Widget build(BuildContext context) => const Shell();
 }
