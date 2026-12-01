@@ -39,6 +39,7 @@ class AppSettings {
   final bool quranNight;
   final String reciter;
   final double playSpeed;
+  final bool sfxEnabled;
   final bool showTranslation, showTafsir;
   final String adhkarLangTranslit;
 
@@ -50,6 +51,7 @@ class AppSettings {
     this.notifEnabled = true,
     this.notif = const [PrayerNotif(), PrayerNotif(), PrayerNotif(), PrayerNotif(), PrayerNotif()],
     this.volume = 1.0, this.haptics = true, this.tasbihSound = false, this.trackerEnabled = true,
+    this.sfxEnabled = true,
     this.persistent = false, this.keepAwake = false,
     this.quranFont = 28, this.quranFontFamily = 'AmiriQuran', this.quranNight = false,
     this.reciter = 'ar.alafasy', this.playSpeed = 1.0,
@@ -63,7 +65,7 @@ class AppSettings {
     String? lang, String? theme, String? themeMode, String? cityId, String? cityName, double? lat, double? lng,
     String? tzName, String? method, bool? hanafi, int? highLat, List<int>? offsets, int? hijriOffset,
     bool? notifEnabled, List<PrayerNotif>? notif, double? volume, bool? haptics, bool? tasbihSound,
-    bool? trackerEnabled, bool? persistent, bool? keepAwake, double? quranFont, String? quranFontFamily,
+    bool? trackerEnabled, bool? persistent, bool? keepAwake, bool? sfxEnabled, double? quranFont, String? quranFontFamily,
     bool? quranNight, String? reciter, double? playSpeed, bool? showTranslation, bool? showTafsir,
   }) =>
       AppSettings(
@@ -74,6 +76,7 @@ class AppSettings {
         notifEnabled: notifEnabled ?? this.notifEnabled, notif: notif ?? this.notif, volume: volume ?? this.volume,
         haptics: haptics ?? this.haptics, tasbihSound: tasbihSound ?? this.tasbihSound,
         trackerEnabled: trackerEnabled ?? this.trackerEnabled, persistent: persistent ?? this.persistent,
+        sfxEnabled: sfxEnabled ?? this.sfxEnabled,
         keepAwake: keepAwake ?? this.keepAwake, quranFont: quranFont ?? this.quranFont,
         quranFontFamily: quranFontFamily ?? this.quranFontFamily, quranNight: quranNight ?? this.quranNight,
         reciter: reciter ?? this.reciter, playSpeed: playSpeed ?? this.playSpeed,
@@ -85,7 +88,7 @@ class AppSettings {
         'lat': lat, 'lng': lng, 'tz': tzName, 'method': method, 'hanafi': hanafi, 'highLat': highLat,
         'offsets': offsets, 'hijriOffset': hijriOffset, 'notifEnabled': notifEnabled,
         'notif': notif.map((e) => e.toJson()).toList(), 'volume': volume, 'haptics': haptics,
-        'tasbihSound': tasbihSound, 'tracker': trackerEnabled, 'persistent': persistent, 'keepAwake': keepAwake,
+        'tasbihSound': tasbihSound, 'tracker': trackerEnabled, 'sfx': sfxEnabled, 'persistent': persistent, 'keepAwake': keepAwake,
         'qFont': quranFont, 'qFamily': quranFontFamily, 'qNight': quranNight, 'reciter': reciter,
         'speed': playSpeed, 'qTr': showTranslation, 'qTf': showTafsir,
       };
@@ -102,6 +105,7 @@ class AppSettings {
       hijriOffset: j['hijriOffset'] ?? 0, notifEnabled: j['notifEnabled'] ?? true,
       notif: (n != null && n.length == 5) ? n : d.notif, volume: (j['volume'] ?? 1.0).toDouble(),
       haptics: j['haptics'] ?? true, tasbihSound: j['tasbihSound'] ?? false, trackerEnabled: j['tracker'] ?? true,
+      sfxEnabled: j['sfx'] ?? true,
       persistent: j['persistent'] ?? false, keepAwake: j['keepAwake'] ?? false,
       quranFont: (j['qFont'] ?? 28).toDouble(), quranFontFamily: j['qFamily'] ?? 'AmiriQuran',
       quranNight: j['qNight'] ?? false, reciter: j['reciter'] ?? 'ar.alafasy',

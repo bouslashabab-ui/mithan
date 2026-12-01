@@ -228,8 +228,12 @@ class _AdhanLibraryScreenState extends ConsumerState<AdhanLibraryScreen> {
       setState(() => playing = a.id);
       await _p.play();
       if (mounted) setState(() => playing = null);
-    } catch (_) {
-      if (mounted) setState(() => playing = null);
+    } catch (e) {
+      if (mounted) {
+        setState(() => playing = null);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(context.l.s('تعذر تشغيل الصوت. حمّل أحدث نسخة من التطبيق', 'Could not play audio. Please install the latest build'))));
+      }
     }
   }
 

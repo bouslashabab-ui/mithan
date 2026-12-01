@@ -64,7 +64,7 @@ class ReminderService {
   /// (title, body) for the k-th reminder.
   static Future<(String, String)> textFor(AppSettings s, ReminderConfig c, int k) async {
     final p = await pool(c.kind);
-    if (p.isEmpty) return ('مِئذان', 'اذكر الله');
+    if (p.isEmpty) return ('صدقة', 'اذكر الله');
     // alternate salawat and dhikr when kind == both
     Zikr z;
     if (c.kind == 'both') {

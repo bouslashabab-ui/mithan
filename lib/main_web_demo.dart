@@ -18,6 +18,7 @@ import 'screens/settings_screen.dart';
 import 'screens/prayer_screen.dart';
 import 'screens/quran_screen.dart';
 import 'screens/adhkar_screen.dart';
+import 'screens/memorial_screen.dart';
 
 class _DemoSettings extends SettingsNotifier {
   _DemoSettings(this.s);
@@ -80,11 +81,12 @@ class DemoApp extends ConsumerWidget {
       'adhan': const AdhanLibraryScreen(),
       'reader': const ReaderScreen(surah: 1),
       'adhkarhome': const AdhkarHome(),
+      'memorial': MemorialScreen(onDone: () {}),
     };
     return LScope(
       l: l,
       child: MaterialApp(
-        title: 'مِئذان | MITHAN',
+        title: 'صدقة',
         debugShowCheckedModeBanner: false,
         theme: t.data(l.rtl),
         locale: Locale(s.lang),

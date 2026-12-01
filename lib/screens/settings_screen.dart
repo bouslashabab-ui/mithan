@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import '../core/l10n.dart';
 import '../core/settings.dart';
+import '../services/ui_sfx.dart';
 import '../core/theme.dart';
 import '../data/cities.dart';
 import '../prayer/prayer_engine.dart';
@@ -109,6 +110,7 @@ class SettingsScreen extends ConsumerWidget {
         MCard(child: Column(children: [
           SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.s('الاهتزاز', 'Haptics')), value: s.haptics, onChanged: (v) => n.update((x) => x.copyWith(haptics: v))),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.s('صوت المسبحة', 'Tasbih click sound')), value: s.tasbihSound, onChanged: (v) => n.update((x) => x.copyWith(tasbihSound: v))),
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.s('أصوات التفاعل', 'Interaction sounds')), subtitle: Text(l.s('صوت عند الضغط والتنقل', 'Sounds on taps and navigation'), style: const TextStyle(fontSize: 11)), value: s.sfxEnabled, onChanged: (v) { UISfx.toggle(); n.update((x) => x.copyWith(sfxEnabled: v)); }),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.s('متابعة الصلاة', 'Prayer tracker')), value: s.trackerEnabled, onChanged: (v) => n.update((x) => x.copyWith(trackerEnabled: v))),
         ])),
         SectionTitle(l.s('النسخ الاحتياطي', 'Backup')),
@@ -131,7 +133,7 @@ class SettingsScreen extends ConsumerWidget {
           }),
         ])),
         const SizedBox(height: 20),
-        Center(child: Text('مِئذان | MITHAN v1.0.0\n${l.s('بدون إعلانات · بدون حسابات · يعمل بدون إنترنت', 'No ads · No accounts · Works offline')}', textAlign: TextAlign.center, style: TextStyle(color: t.text2, fontSize: 12))),
+        Center(child: Text('صدقة v1.0.1\n${l.s('بدون إعلانات · بدون حسابات · يعمل بدون إنترنت', 'No ads · No accounts · Works offline')}', textAlign: TextAlign.center, style: TextStyle(color: t.text2, fontSize: 12))),
       ]),
     );
   }

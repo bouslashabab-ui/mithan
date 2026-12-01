@@ -46,10 +46,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     child: SizedBox(width: 120, height: 120, child: CustomPaint(painter: StarPainter(t.gold, stroke: 3))),
                   ),
                   const SizedBox(height: 28),
-                  Text('مِئذان', style: TextStyle(fontFamily: 'ReemKufi', fontSize: 46, color: t.gold)),
+                  Text('صدقة', style: TextStyle(fontFamily: 'ReemKufi', fontSize: 46, color: t.gold)),
                   const SizedBox(height: 4),
-                  Text('MITHAN', style: TextStyle(letterSpacing: 8, fontSize: 14, color: t.text2, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 18),
+                                    const SizedBox(height: 18),
                   Text(l.s('الصلاة · القرآن · الأذكار', 'Prayer · Quran · Adhkar'), style: TextStyle(color: t.text2, fontSize: 13)),
                 ]),
               );

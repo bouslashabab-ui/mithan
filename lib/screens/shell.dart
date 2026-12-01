@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/l10n.dart';
 import '../core/settings.dart';
+import '../services/ui_sfx.dart';
 import 'home_screen.dart';
 import 'prayer_screen.dart';
 import 'quran_screen.dart';
@@ -28,7 +29,7 @@ class Shell extends ConsumerWidget {
       body: IndexedStack(index: i, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: i,
-        onDestinationSelected: (v) => ref.read(tabProvider.notifier).set(v),
+        onDestinationSelected: (v) { if (v != i) UISfx.swoosh(); ref.read(tabProvider.notifier).set(v); },
         destinations: [
           NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home_rounded), label: l.s('الرئيسية', 'Home')),
           NavigationDestination(icon: const Icon(Icons.access_time), selectedIcon: const Icon(Icons.access_time_filled), label: l.s('الصلاة', 'Prayer')),

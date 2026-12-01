@@ -1,6 +1,7 @@
-import 'dart:io' show Platform;
+import 'dart:io' show File, Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_10y.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -341,15 +342,27 @@ class NotificationService {
       for (final i in [0, 1, 2, 3, 4, 5])
         '${_name(l, i)}  ${fmt12(day.wall(day.times.all[i]), ar: l.ar)}'
     ].join('\n');
+    final title = '${l.s('الصلاة القادمة', 'Next')}: ${_name(l, next.index)} ${fmt12(next.day.wall(next.at), ar: l.ar)}';
+    StyleInformation style = BigTextStyleInformation(lines);
+    try {
+      final rot = (prefsInstance.getInt('mosqueRot') ?? 0) % 5 + 1;
+      await prefsInstance.setInt('mosqueRot', rot);
+      final bd = await rootBundle.load('assets/img/mosque_$rot.jpg');
+      final f = File('${(await getTemporaryDirectory()).path}/mosque_$rot.jpg');
+      await f.writeAsBytes(bd.buffer.asUint8List());
+      final pic = FilePathAndroidBitmap(f.path);
+      style = BigPictureStyleInformation(pic,
+          largeIcon: pic, contentTitle: title, summaryText: lines, hideExpandedLargeIcon: false);
+    } catch (_) {}
     await _p.show(
         id: persistentId,
-        title: '${l.s('الصلاة القادمة', 'Next')}: ${_name(l, next.index)} ${fmt12(next.day.wall(next.at), ar: l.ar)}',
+        title: title,
         body: s.cityName,
         notificationDetails: NotificationDetails(
             android: AndroidNotificationDetails('persistent', 'Persistent prayer times',
                 importance: Importance.low, priority: Priority.low, ongoing: true, autoCancel: false,
                 playSound: false, enableVibration: false, showWhen: false,
-                styleInformation: BigTextStyleInformation(lines))));
+                styleInformation: style)));
   }
 
   static Future<void> hidePersistent() async {

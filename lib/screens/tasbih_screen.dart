@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../services/ui_sfx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/l10n.dart';
 import '../core/settings.dart';
@@ -68,6 +69,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> {
             onTap: () {
               if (s.haptics) HapticFeedback.lightImpact();
               if (s.tasbihSound) SystemSound.play(SystemSoundType.click);
+              UISfx.tap();
               setState(() => count++);
               if (target > 0 && count % target == 0 && s.haptics) HapticFeedback.heavyImpact();
             },

@@ -9,6 +9,9 @@ if [ -f LEAN_BUILD ]; then
 else
   bash tool/fetch_audio.sh || exit 5
 fi
+mkdir -p android/app/src/main/res/raw
+for f in assets/audio/*.mp3; do cp -f "$f" "android/app/src/main/res/raw/$(basename "$f")"; done
+echo "res/raw: $(ls android/app/src/main/res/raw | wc -l) files"
 flutter --version
 flutter pub get || exit 10
 if [ -f LEAN_BUILD ]; then

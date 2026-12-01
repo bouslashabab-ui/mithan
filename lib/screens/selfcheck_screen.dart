@@ -88,7 +88,7 @@ class _SelfCheckScreenState extends ConsumerState<SelfCheckScreen> {
             await NotificationService.requestPermission();
             await NotificationService.preview(s, s.notif[0]);
           }),
-          ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.widgets), title: Text(l.s('تحديث الودجت', 'Refresh home-screen widget')), subtitle: Text(l.s('أضف ودجت "مِئذان" من شاشة الهاتف الرئيسية (ضغطة مطولة > الودجت)', 'Add the MITHAN widget from your home screen (long-press > Widgets)'), style: const TextStyle(fontSize: 11)), onTap: () async {
+          ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.widgets), title: Text(l.s('تحديث الودجت', 'Refresh home-screen widget')), subtitle: Text(l.s('أضف ودجت "صدقة" من شاشة الهاتف الرئيسية (ضغطة مطولة > الودجت)', 'Add the MITHAN widget from your home screen (long-press > Widgets)'), style: const TextStyle(fontSize: 11)), onTap: () async {
             await WidgetService.update(s);
             if (context.mounted) toast(context, l.s('تم', 'Done'));
           }),

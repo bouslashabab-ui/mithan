@@ -31,7 +31,12 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
       await _p.setAudioSource(AudioSource.asset(r.asset));
       setState(() => playing = r.id);
       await _p.play();
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(context.l.s('تعذر تشغيل الصوت. حمّل أحدث نسخة من التطبيق', 'Could not play audio. Please install the latest build'))));
+      }
+    }
     if (mounted) setState(() => playing = null);
   }
 

@@ -80,7 +80,7 @@ class QuranAudio {
     final sources = <AudioSource>[];
     for (var a = 1; a <= info.count; a++) {
       final g = info.startGlobal + a - 1;
-      final tag = MediaItem(id: '$reciter-$g', title: '${info.ar} - ${a}', album: 'مِئذان | MITHAN', artist: rec.ar);
+      final tag = MediaItem(id: '$reciter-$g', title: '${info.ar} - ${a}', album: 'صدقة', artist: rec.ar);
       final f = File('${d.path}/$g.mp3');
       sources.add(await f.exists() ? AudioSource.file(f.path, tag: tag) : AudioSource.uri(Uri.parse(url(reciter, g)), tag: tag));
     }

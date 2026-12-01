@@ -7,11 +7,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/l10n.dart';
 import 'core/settings.dart';
 import 'core/theme.dart';
+import 'screens/memorial_screen.dart';
 import 'screens/shell.dart';
 import 'screens/splash.dart';
 import 'services/notification_service.dart';
 import 'services/widget_service.dart';
 import 'services/reminder_service.dart';
+import 'services/ui_sfx.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +30,7 @@ Future<void> main() async {
   } catch (_) {}
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
   runApp(const ProviderScope(child: MithanApp()));
+  Future.delayed(const Duration(seconds: 2), UISfx.init);
 }
 
 class MithanApp extends ConsumerStatefulWidget {
@@ -38,6 +41,7 @@ class MithanApp extends ConsumerStatefulWidget {
 
 class _MithanAppState extends ConsumerState<MithanApp> with WidgetsBindingObserver {
   bool _splash = true;
+  bool _memorial = true;
 
   @override
   void initState() {
@@ -74,6 +78,7 @@ class _MithanAppState extends ConsumerState<MithanApp> with WidgetsBindingObserv
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(settingsProvider);
+    UISfx.enabled = s.sfxEnabled;
     final l = L(s.lang);
     var tid = s.theme;
     if (s.themeMode == 'light') tid = 'light';
@@ -86,7 +91,7 @@ class _MithanAppState extends ConsumerState<MithanApp> with WidgetsBindingObserv
     return LScope(
       l: l,
       child: MaterialApp(
-        title: 'مِئذان | MITHAN',
+        title: 'صدقة',
         debugShowCheckedModeBanner: false,
         theme: t.data(l.rtl),
         locale: Locale(s.lang == 'ur' ? 'ur' : s.lang),
@@ -100,7 +105,9 @@ class _MithanAppState extends ConsumerState<MithanApp> with WidgetsBindingObserv
           textDirection: l.rtl ? TextDirection.rtl : TextDirection.ltr,
           child: child!,
         ),
-        home: _splash ? SplashScreen(onDone: () => setState(() => _splash = false)) : const Shell(),
+        home: _splash
+          ? SplashScreen(onDone: () => setState(() => _splash = false))
+          : (_memorial ? MemorialScreen(onDone: () => setState(() => _memorial = false)) : const Shell()),
       ),
     );
   }
