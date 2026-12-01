@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
+import '../services/audio_loader.dart';
 import '../core/l10n.dart';
 import '../core/settings.dart';
 import '../services/notification_service.dart';
@@ -28,13 +29,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   Future<void> _play(ReminderSound r) async {
     try {
       await _p.stop();
-      await _p.setAudioSource(AudioSource.asset(r.asset));
+      await _p.setAudioSource(await assetFileSource(r.asset));
       setState(() => playing = r.id);
       await _p.play();
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(context.l.s('تعذر تشغيل الصوت. حمّل أحدث نسخة من التطبيق', 'Could not play audio. Please install the latest build'))));
+            content: Text('${context.l.s('تعذر تشغيل الصوت', 'Could not play audio')}: $e')));
       }
     }
     if (mounted) setState(() => playing = null);

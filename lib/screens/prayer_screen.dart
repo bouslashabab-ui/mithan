@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
+import '../services/audio_loader.dart';
 import '../core/l10n.dart';
 import '../core/settings.dart';
 import '../prayer/prayer_engine.dart';
@@ -223,7 +224,7 @@ class _AdhanLibraryScreenState extends ConsumerState<AdhanLibraryScreen> {
       return;
     }
     try {
-      await _p.setAudioSource(AudioSource.asset(a.asset));
+      await _p.setAudioSource(await assetFileSource(a.asset));
       await _p.setVolume(ref.read(settingsProvider).volume);
       setState(() => playing = a.id);
       await _p.play();
@@ -232,7 +233,7 @@ class _AdhanLibraryScreenState extends ConsumerState<AdhanLibraryScreen> {
       if (mounted) {
         setState(() => playing = null);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(context.l.s('تعذر تشغيل الصوت. حمّل أحدث نسخة من التطبيق', 'Could not play audio. Please install the latest build'))));
+            content: Text('${context.l.s('تعذر تشغيل الصوت', 'Could not play audio')}: $e')));
       }
     }
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
+import 'audio_loader.dart';
 
 /// Tiny preloaded UI interaction sounds (self-generated, bundled in assets/audio).
 class UISfx {
@@ -13,7 +14,7 @@ class UISfx {
     for (final n in ['ui_tap', 'ui_swoosh', 'ui_toggle', 'ui_success']) {
       final p = AudioPlayer();
       try {
-        await p.setAudioSource(AudioSource.asset('assets/audio/$n.mp3'));
+        await p.setAudioSource(await assetFileSource('assets/audio/$n.mp3'));
         await p.setVolume(0.5);
         _players[n] = p;
       } catch (_) {}
